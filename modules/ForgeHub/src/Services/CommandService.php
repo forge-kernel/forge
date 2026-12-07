@@ -59,7 +59,6 @@ final class CommandService
         // Add cached arguments count if available
         $reflection = new ReflectionClass(CommandCacheService::class);
         $argsCacheProperty = $reflection->getProperty('argumentsCache');
-        $argsCacheProperty->setAccessible(true);
         $argsCache = $argsCacheProperty->getValue($this->cacheService);
         $stats['cached_arguments_count'] = count($argsCache);
 

@@ -9,7 +9,7 @@ use Modules\ForgeTesting\Attributes\BeforeEach;
 use Modules\ForgeTesting\Traits\Assertions;
 use Modules\ForgeTesting\Traits\CacheTesting;
 use Modules\ForgeTesting\Traits\DatabaseTesting;
-// use Modules\ForgeTesting\Traits\HttpTesting; // Temporarily disabled
+use Modules\ForgeTesting\Traits\HttpTesting;
 use Modules\ForgeTesting\Traits\PerformanceTesting;
 use RuntimeException;
 
@@ -19,7 +19,7 @@ abstract class TestCase
 
   use DatabaseTesting;
   use PerformanceTesting;
-  // use HttpTesting; // Temporarily disabled
+  use HttpTesting;
   use CacheTesting;
 
   #[BeforeEach]

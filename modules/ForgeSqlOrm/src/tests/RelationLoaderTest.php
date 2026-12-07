@@ -27,7 +27,6 @@ final class RelationLoaderTest extends TestCase
     public function setUp(): void
     {
         $ref = new \ReflectionProperty(Container::class, 'instance');
-        $ref->setAccessible(true);
         $ref->setValue(null, null);
 
         $this->pdo = new \PDO('sqlite::memory:');

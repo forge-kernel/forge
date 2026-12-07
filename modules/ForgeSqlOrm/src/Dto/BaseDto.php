@@ -30,7 +30,6 @@ abstract class BaseDto
             foreach ($data as $key => $value) {
                 if ($r->hasProperty($key)) {
                     $prop = $r->getProperty($key);
-                    $prop->setAccessible(true);
                     $prop->setValue($obj, $value);
                 }
             }
@@ -106,7 +105,6 @@ abstract class BaseDto
             $name = $p->getName();
 
             if (!$p->isPublic()) {
-                $p->setAccessible(true);
             }
 
             $cleanData[$name] = in_array($name, $toWipe, true)
@@ -119,7 +117,6 @@ abstract class BaseDto
         foreach ($cleanData as $key => $value) {
             if ($r->hasProperty($key)) {
                 $prop = $r->getProperty($key);
-                $prop->setAccessible(true);
                 $prop->setValue($newObj, $value);
             }
         }

@@ -77,13 +77,12 @@ final class DatabaseConfigTest extends TestCase
         $this->assertTrue($threw);
     }
 
-    #[Test("mysql options include persistent connection and init command")]
+    #[Test("mysql options include persistent connection")]
     public function mysql_options(): void
     {
         $config = new DatabaseConfig('mysql', 'forge');
         $options = $config->getOptions();
         $this->assertArrayHasKey(constant('PDO::ATTR_PERSISTENT'), $options);
-        $this->assertArrayHasKey(constant('PDO::MYSQL_ATTR_INIT_COMMAND'), $options);
     }
 
     #[Test("getter returns stored values")]

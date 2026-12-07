@@ -1155,6 +1155,11 @@ final class PackageManagerService implements PackageManagerInterface
     private function isModuleInstalled(string $moduleName): bool
     {
         $moduleDirName = $this->generateModuleInstallFolderName($moduleName);
+
+        if (is_dir($this->modulesPath . $moduleDirName)) {
+            return true;
+        }
+
         $roots = $this->structureResolver?->getModulesRoots() ?? ['modules'];
         foreach ($roots as $root) {
             if (is_dir(BASE_PATH . '/' . $root . '/' . $moduleDirName)) {

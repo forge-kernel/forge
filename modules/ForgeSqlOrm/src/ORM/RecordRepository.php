@@ -27,8 +27,6 @@ abstract class RecordRepository implements Repository
     foreach ($data as $key => $value) {
       if (property_exists($record, $key)) {
         $record->{$key} = $value;
-      } else {
-        trigger_error('Unknown property "' . $key . '" on ' . $this->modelClass, E_USER_WARNING);
       }
     }
 

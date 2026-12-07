@@ -18,7 +18,7 @@ use Modules\ForgeRouter\Http\Response;
 
 #[Module(
     name: 'ForgeSprinkle',
-    version: '0.1.0',
+    version: '0.1.1',
     description: 'Tiny HTML attribute enhancements — sprinkle optional UX onto elements without breaking native behavior',
     order: 90,
     author: 'Forge Team',
@@ -46,12 +46,12 @@ final class ForgeSprinkleModule
     private function registerSprinkleAssets(): void
     {
         $this->registerAsset(
-            assetHtml: '<link rel="stylesheet" href="/assets/modules/forge-sprinkle/css/sprinkle.css">',
+            assetHtml: '<link rel="stylesheet" href="/assets/modules/forge-sprinkle/css/sprinkle.min.css">',
             beforeTag: '</head>',
         );
 
         $this->registerAsset(
-            assetHtml: '<script src="/assets/modules/forge-sprinkle/js/sprinkle.js" defer></script>',
+            assetHtml: '<script src="/assets/modules/forge-sprinkle/js/sprinkle.min.js" defer></script>',
             beforeTag: '</body>',
         );
     }

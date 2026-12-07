@@ -122,6 +122,10 @@ final class TestCommand extends Command
         $dirs = [];
         $modules = is_array($module) ? $module : [$module];
 
+        if (in_array('all', $modules, true)) {
+            $modules = $this->getAllModules();
+        }
+
         foreach ($modules as $moduleName) {
             $pascalCase = $this->kebabToPascal($moduleName);
             $found = false;
@@ -148,7 +152,10 @@ final class TestCommand extends Command
             }
 
             if (!$found) {
-                $dirs[] = BASE_PATH . "/{$pascalCase}/src/tests/";
+                $fallback = BASE_PATH . "/{$pascalCase}/src/tests/";
+                if (is_dir($fallback)) {
+                    $dirs[] = $fallback;
+                }
             }
         }
 
@@ -173,6 +180,10 @@ final class TestCommand extends Command
     {
         $hashes = [];
         foreach ($directories as $dir) {
+            if (!is_dir($dir)) {
+                continue;
+            }
+
             $hash = '';
             foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir)) as $file) {
                 if ($file->isFile())
@@ -265,12 +276,21 @@ final class TestCommand extends Command
         $modules = [];
         foreach (StructureResolver::resolveModulesRoots() as $root) {
             $modulesPath = BASE_PATH . '/' . $root . '/';
+
+            if (!is_dir($modulesPath)) {
+                continue;
+            }
+
             foreach (new \DirectoryIterator($modulesPath) as $fileInfo) {
                 if ($fileInfo->isDir() && !$fileInfo->isDot()) {
                     $modules[] = $this->pascalToKebab($fileInfo->getFilename());
                 }
             }
         }
+
+        $modules = array_values(array_unique($modules));
+        sort($modules);
+
         return $modules;
     }
 

@@ -27,7 +27,6 @@ final class RouterTest extends TestCase
             $containerReflection = new ReflectionClass(Container::class);
             if ($containerReflection->hasProperty('instance')) {
                 $prop = $containerReflection->getProperty('instance');
-                $prop->setAccessible(true);
                 $prop->setValue(null, $container);
             }
         }
@@ -35,7 +34,6 @@ final class RouterTest extends TestCase
 
         $reflection = new ReflectionClass(Router::class);
         $property = $reflection->getProperty('instance');
-        $property->setAccessible(true);
         $property->setValue(null, null);
 
         $router = Router::init($container, []);

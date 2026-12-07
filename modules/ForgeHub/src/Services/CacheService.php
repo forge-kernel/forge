@@ -48,7 +48,6 @@ final class CacheService
         try {
             $reflection = new \ReflectionClass($this->cacheManager);
             $driverProperty = $reflection->getProperty('driver');
-            $driverProperty->setAccessible(true);
             $driver = $driverProperty->getValue($this->cacheManager);
 
             if ($driver && method_exists($driver, 'clearExpired')) {
@@ -71,7 +70,6 @@ final class CacheService
         try {
             $reflection = new \ReflectionClass($this->cacheManager);
             $driverProperty = $reflection->getProperty('driver');
-            $driverProperty->setAccessible(true);
             $driver = $driverProperty->getValue($this->cacheManager);
             return $driver ? get_class($driver) : 'Unknown';
         } catch (\ReflectionException) {
@@ -84,7 +82,6 @@ final class CacheService
         try {
             $reflection = new \ReflectionClass($this->cacheManager);
             $driverProperty = $reflection->getProperty('driver');
-            $driverProperty->setAccessible(true);
             $driver = $driverProperty->getValue($this->cacheManager);
 
             if ($driver && method_exists($driver, 'keys')) {

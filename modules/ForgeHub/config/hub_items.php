@@ -300,7 +300,7 @@ return array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1784223550,
+    'mtime' => 1788294895,
     'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeNotification',
   ),
   'Modules\\ForgeTailwind\\ForgeTailwindModule' => 
@@ -340,7 +340,7 @@ return array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1788035717,
+    'mtime' => 1788294868,
     'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeEvents',
   ),
   'Modules\\ForgeTesting\\ForgeTestingModule' => 

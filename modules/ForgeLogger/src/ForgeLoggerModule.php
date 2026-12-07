@@ -18,7 +18,7 @@ use Forge\CLI\Traits\OutputHelper;
 
 #[Module(
     name: 'ForgeLogger',
-    version: '0.5.9',
+    version: '0.5.10',
     description: 'A logger by Forge.',
     order: 90,
     author: 'Forge Team',

@@ -5,15 +5,13 @@ declare(strict_types=1);
 namespace Modules\ForgeTesting\Traits;
 
 use Forge\Core\DI\Container;
-use Modules\ForgeRouter\Http\Kernel;
 use Modules\ForgeRouter\Http\Request;
+use Modules\ForgeRouter\Bootstrap\RouterSetup;
 use Modules\ForgeRouter\Http\Response;
-use Modules\ForgeRouter\Routing\Router;
 use Modules\ForgeRouter\Services\TokenManager;
 
 trait HttpTesting
 {
-    protected static ?Kernel $kernel = null;
     private ?string $csrfToken = null;
 
     protected function withCsrf(array $data = []): array
@@ -56,6 +54,7 @@ trait HttpTesting
             "SERVER_NAME" => "localhost",
             "SERVER_PORT" => "80",
             "PATH_INFO" => $path,
+            "HTTP_HOST" => "localhost",
         ];
 
         foreach ($headers as $key => $value) {
@@ -72,7 +71,10 @@ trait HttpTesting
             query: $uriParts["query"] ?? null,
         );
 
-        return Router::init(Container::getInstance())->dispatch($request);
+        $container = Container::getInstance();
+        $container->setInstance(Request::class, $request);
+
+        return RouterSetup::setup($container)->dispatch($request);
     }
 
     protected function csrfHeaders(): array

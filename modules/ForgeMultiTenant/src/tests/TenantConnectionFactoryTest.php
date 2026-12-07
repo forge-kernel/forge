@@ -13,6 +13,7 @@ use Modules\ForgeTesting\Attributes\Test;
 use Modules\ForgeTesting\TestCase;
 use Forge\Core\Contracts\Database\DatabaseConnectionInterface;
 use Forge\Core\DI\Container;
+use ReflectionClass;
 
 #[Group('multi-tenant')]
 final class TenantConnectionFactoryTest extends TestCase
@@ -23,7 +24,10 @@ final class TenantConnectionFactoryTest extends TestCase
     #[BeforeEach]
     public function setup(): void
     {
-        $this->container = Container::getInstance();
+        // The stub must not be bound on the shared container: it would leak
+        // into every later test that resolves DatabaseConnectionInterface.
+        $this->container = (new ReflectionClass(Container::class))
+            ->newInstanceWithoutConstructor();
         $this->factory = new TenantConnectionFactory($this->container);
     }
 

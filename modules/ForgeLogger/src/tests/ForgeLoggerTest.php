@@ -39,7 +39,6 @@ final class ForgeLoggerTest extends TestCase
         $this->driver = new ArrayDriver();
 
         $ref = new \ReflectionProperty($this->logger, 'drivers');
-        $ref->setAccessible(true);
         $ref->setValue($this->logger, ['file' => $this->driver]);
     }
 
@@ -86,7 +85,6 @@ final class ForgeLoggerTest extends TestCase
         $logger = new ForgeLoggerService($this->config);
         $driver = new ArrayDriver();
         $ref = new \ReflectionProperty($logger, 'drivers');
-        $ref->setAccessible(true);
         $ref->setValue($logger, ['file' => $driver]);
 
         $logger->debug('should be filtered');

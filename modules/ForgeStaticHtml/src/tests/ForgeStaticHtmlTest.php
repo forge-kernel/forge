@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\ForgeStaticHtml\tests;
 
 use Forge\Core\DI\Container;
-use Modules\ForgeRouter\Routing\Route;
+use Modules\ForgeRouter\Routing\Endpoint;
 use Modules\ForgeRouter\Routing\Router;
 use Modules\ForgeStaticHtml\StaticGenerator;
 use Modules\ForgeTesting\Attributes\AfterEach;
@@ -28,14 +28,12 @@ final class ForgeStaticHtmlTest extends TestCase
 
         $containerReflection = new ReflectionClass(Container::class);
         $instanceProp = $containerReflection->getProperty('instance');
-        $instanceProp->setAccessible(true);
         $instanceProp->setValue(null, null);
 
         $container = Container::getInstance();
 
         $routerReflection = new ReflectionClass(Router::class);
         $routerInstanceProp = $routerReflection->getProperty('instance');
-        $routerInstanceProp->setAccessible(true);
         $routerInstanceProp->setValue(null, null);
 
         $container->bind(StaticHtmlTestController::class, StaticHtmlTestController::class);
@@ -53,7 +51,6 @@ final class ForgeStaticHtmlTest extends TestCase
 
         $routerReflection = new ReflectionClass(Router::class);
         $routerInstanceProp = $routerReflection->getProperty('instance');
-        $routerInstanceProp->setAccessible(true);
         $routerInstanceProp->setValue(null, null);
     }
 
@@ -167,19 +164,19 @@ final class ForgeStaticHtmlTest extends TestCase
 
 class StaticHtmlTestController
 {
-    #[Route('/', 'GET')]
+    #[Endpoint('/', 'GET')]
     public function home(): string
     {
         return '<html><body><h1>Home</h1><a href="/about">About</a><a href="/contact">Contact</a></body></html>';
     }
 
-    #[Route('/about', 'GET')]
+    #[Endpoint('/about', 'GET')]
     public function about(): string
     {
         return '<html><body><h1>About</h1><a href="/contact">Contact</a></body></html>';
     }
 
-    #[Route('/contact', 'GET')]
+    #[Endpoint('/contact', 'GET')]
     public function contact(): string
     {
         return '<html><body><h1>Contact</h1></body></html>';

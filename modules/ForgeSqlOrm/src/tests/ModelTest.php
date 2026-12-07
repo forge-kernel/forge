@@ -105,7 +105,6 @@ final class ModelTest extends TestCase
     {
         $model = ModelStub::fromRow(['id' => 1, 'name' => 'Alice', 'age' => 30]);
         $dirtyMethod = new \ReflectionMethod($model, 'dirty');
-        $dirtyMethod->setAccessible(true);
 
         $before = $dirtyMethod->invoke($model);
         $this->assertSame([], $before);
@@ -120,7 +119,6 @@ final class ModelTest extends TestCase
     {
         $model = ModelWithDates::fromRow(['id' => 1, 'created_at' => '2024-01-15 10:30:00']);
         $dirtyMethod = new \ReflectionMethod($model, 'dirty');
-        $dirtyMethod->setAccessible(true);
 
         $dirty = $dirtyMethod->invoke($model);
         $this->assertSame([], $dirty);
@@ -149,7 +147,6 @@ final class ModelTest extends TestCase
     public function soft_delete_column_caching(): void
     {
         $ref = new \ReflectionProperty(Model::class, 'softDeleteColumnCache');
-        $ref->setAccessible(true);
         $ref->setValue(null, null);
 
         ModelWithSoftDelete::softDeleteColumn();

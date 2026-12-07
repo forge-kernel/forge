@@ -22,7 +22,6 @@ final class DatabaseConfig implements DatabaseConfigInterface
                 "mysql:host=%host%;port=%port%;dbname=%Database%;charset=%charset%",
             "options" => [
                 PDO::ATTR_PERSISTENT => true,
-                PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES '%charset%'",
             ],
         ],
         "pgsql" => [

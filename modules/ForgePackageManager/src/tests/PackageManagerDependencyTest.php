@@ -47,11 +47,9 @@ final class PackageManagerDependencyTest extends TestCase
         $this->service = new PackageManagerService($config, $configGenerator);
 
         $modulesProp = new ReflectionProperty(PackageManagerService::class, 'modulesPath');
-        $modulesProp->setAccessible(true);
         $modulesProp->setValue($this->service, $this->modulesPath);
 
         $cacheProp = new ReflectionProperty(PackageManagerService::class, 'cachePath');
-        $cacheProp->setAccessible(true);
         $cacheProp->setValue($this->service, $cachePath);
     }
 
@@ -119,7 +117,6 @@ PHP;
         mkdir($moduleDir, 0755, true);
 
         $method = new ReflectionMethod(PackageManagerService::class, 'isModuleInstalled');
-        $method->setAccessible(true);
 
         $this->assertTrue($method->invoke($this->service, $moduleName));
     }
@@ -128,7 +125,6 @@ PHP;
     public function is_module_installed_returns_false(): void
     {
         $method = new ReflectionMethod(PackageManagerService::class, 'isModuleInstalled');
-        $method->setAccessible(true);
 
         $this->assertFalse($method->invoke($this->service, 'non-existent-module'));
     }
@@ -142,7 +138,6 @@ PHP;
         $this->createStagingModule($stagingBase, 'NoDepsModule', 'NoDepsModule');
 
         $method = new ReflectionMethod(PackageManagerService::class, 'resolveModuleDependencies');
-        $method->setAccessible(true);
 
         $method->invoke($this->service, $stagingBase . '/NoDepsModule', 'NoDepsModule');
         $this->assertTrue(true);
@@ -166,7 +161,6 @@ PHP;
         );
 
         $method = new ReflectionMethod(PackageManagerService::class, 'resolveModuleDependencies');
-        $method->setAccessible(true);
 
         $method->invoke($this->service, $stagingBase . '/WithExistingDep', 'WithExistingDep');
         $this->assertTrue(true);
@@ -188,11 +182,9 @@ PHP;
         );
 
         $resolvingProp = new ReflectionProperty(PackageManagerService::class, 'resolvingDependencies');
-        $resolvingProp->setAccessible(true);
         $resolvingProp->setValue($this->service, [$depName]);
 
         $method = new ReflectionMethod(PackageManagerService::class, 'resolveModuleDependencies');
-        $method->setAccessible(true);
 
         $threw = false;
         try {

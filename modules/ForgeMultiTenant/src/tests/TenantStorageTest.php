@@ -84,7 +84,6 @@ final class TenantStorageTest extends TestCase
     private function setCurrentTenant(string $id): void
     {
         $ref = new \ReflectionProperty(TenantManager::class, 'current');
-        $ref->setAccessible(true);
         $tenant = new Tenant($id, 'test.com', null, Strategy::COLUMN);
         $ref->setValue($this->tenantManager, $tenant);
 

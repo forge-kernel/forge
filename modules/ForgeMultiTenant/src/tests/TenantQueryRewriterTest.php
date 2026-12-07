@@ -145,6 +145,11 @@ final class QueryBuilderFake implements QueryBuilderInterface
     public function whereNull(string $column): self { return $this; }
     public function whereNotNull(string $column): self { return $this; }
     public function orderBy(string $column, string $direction = "ASC"): self { return $this; }
+    public function orderByRaw(string $expression): self { return $this; }
+    public function hasOrder(): bool { return false; }
+    public function resetOrder(): self { return $this; }
+    public function latest(?string $column = "created_at"): self { return $this; }
+    public function oldest(?string $column = "created_at"): self { return $this; }
     public function limit(int $count): self { return $this; }
     public function offset(int $count): self { return $this; }
     public function createTableFromAttributes(string $table, array $columns, array $indexes = []): string { return ''; }
