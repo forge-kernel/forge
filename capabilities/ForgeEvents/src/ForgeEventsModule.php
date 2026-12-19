@@ -25,7 +25,7 @@ use ReflectionMethod;
 
 #[Module(
     name: "ForgeEvents",
-    version: "1.7.0",
+    version: "1.7.1",
     description: "An Event Queue system by forge",
     order: 99,
     author: 'Forge Team',
