@@ -56,9 +56,9 @@ final class DashboardController
         }
 
         $queueStats = null;
-        if ($this->container->has(\Modules\ForgeEvents\Services\QueueHubService::class)) {
+        if ($this->container->has(\Capability\ForgeEvents\Services\QueueHubService::class)) {
             try {
-                $queueService = $this->container->get(\Modules\ForgeEvents\Services\QueueHubService::class);
+                $queueService = $this->container->get(\Capability\ForgeEvents\Services\QueueHubService::class);
                 $queueStats = $queueService->getStats();
             } catch (\Throwable) {
             }

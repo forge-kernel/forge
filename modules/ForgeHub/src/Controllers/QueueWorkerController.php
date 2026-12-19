@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\ForgeHub\Controllers;
 
-use Modules\ForgeEvents\Services\QueueWorkerService;
+use Capability\ForgeEvents\Services\QueueWorkerService;
 use Modules\ForgeRouter\Http\Attributes\UseMiddleware;
 use Modules\ForgeRouter\Http\Request;
 use Modules\ForgeRouter\Http\Response;

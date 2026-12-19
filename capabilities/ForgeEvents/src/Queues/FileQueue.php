@@ -9,6 +9,15 @@ use Capability\ForgeEvents\Enums\QueuePriority;
 use Forge\Core\Helpers\FileExistenceCache;
 use Forge\Traits\FileHelper;
 
+/**
+ * Single-host file driver.
+ *
+ * A popped job is removed from disk immediately, so it cannot be recovered:
+ * release() and requeue() are unsupported by construction and throw instead of
+ * pretending to work. Use DatabaseQueue when retries or graceful shutdown
+ * matter. Delays are honoured by pop(); the worker polls at its normal backoff
+ * because getNextJobDelay() cannot cheaply know the earliest file.
+ */
 final class FileQueue implements QueueInterface
 {
     use FileHelper;
@@ -23,53 +32,48 @@ final class FileQueue implements QueueInterface
 
     public function push(
         string $payload,
-        int $priority = 0,
-        int $delayMs = 0,
+        int $priority = QueuePriority::NORMAL->value,
+        int $delayMilliseconds = 0,
         int $maxRetries = 3,
-        string $queue = 'default'
+        string $queue = 'default',
+        ?string $eventClass = null
     ): void {
-        $time   = microtime(true) + ($delayMs / 1000);
-        $file   = sprintf(
-            '%s/%d_%s_%s_%s.job',
+        $processAfter = microtime(true) + (max(0, $delayMilliseconds) / 1000);
+
+        $file = sprintf(
+            '%s/%010d_%s_%s_%s.job',
             $this->queuePath,
             $priority,
             $queue,
-            str_replace('.', '_', (string)$time),
+            str_replace('.', '_', (string) $processAfter),
             uniqid()
         );
-        $content = serialize([
+
+        file_put_contents($file, serialize([
             'payload' => $payload,
             'attempts' => 0,
-            'queue'   => $queue,
-        ]);
-        file_put_contents($file, $content, LOCK_EX);
+            'queue' => $queue,
+            'priority' => $priority,
+            'processAfter' => $processAfter,
+        ]), LOCK_EX);
     }
 
     public function pop(string $queue = 'default'): ?array
     {
-        $pattern = "{$this->queuePath}/*_{$queue}_*.job";
-        $files   = glob($pattern);
+        $files = glob("{$this->queuePath}/*_{$queue}_*.job");
 
         if (empty($files)) {
             return null;
         }
 
-        usort($files, function ($a, $b) {
-            $priorityA = (int)substr(basename($a), 0, strpos(basename($a), '_'));
-            $priorityB = (int)substr(basename($b), 0, strpos(basename($b), '_'));
+        usort($files, static function (string $a, string $b): int {
+            $priorityA = (int) substr(basename($a), 0, strpos(basename($a), '_'));
+            $priorityB = (int) substr(basename($b), 0, strpos(basename($b), '_'));
 
-            if ($priorityA === $priorityB) {
-                $timeA = (int)substr(basename($a), strrpos(basename($a), '_') + 1, -4);
-                $timeB = (int)substr(basename($b), strrpos(basename($b), '_') + 1, -4);
-                return $timeA <=> $timeB;
-            }
-
-            return $priorityA <=> $priorityB;
+            return $priorityA === $priorityB ? strcmp($a, $b) : $priorityA <=> $priorityB;
         });
 
-        if (!empty($files)) {
-            FileExistenceCache::preload($files);
-        }
+        FileExistenceCache::preload($files);
 
         foreach ($files as $file) {
             if (!FileExistenceCache::exists($file)) {
@@ -81,81 +85,148 @@ final class FileQueue implements QueueInterface
                 continue;
             }
 
-            if (flock($handle, LOCK_EX | LOCK_NB)) {
-                $content = stream_get_contents($handle);
-
-                $jobData = @unserialize($content);
-
-                if ($jobData === false || (isset($jobData['processAfter']) && $jobData['processAfter'] > microtime(true))) {
-                    flock($handle, LOCK_UN);
-                    fclose($handle);
-                    if ($jobData === false) {
-                        error_log("Failed to unserialize job file: " . $file);
-                        @unlink($file);
-                    }
-                    continue;
-                }
-
-                $originalPayload = $jobData['payload'] ?? null;
-                $attempts = $jobData['attempts'] ?? 0;
-                $jobId = null;
-
-                if ($originalPayload === null) {
-                    error_log("Job file {$file} has no payload.");
-                    flock($handle, LOCK_UN);
-                    fclose($handle);
-                    @unlink($file);
-                    continue;
-                }
-
-                @unlink($file);
-
-                flock($handle, LOCK_UN);
-                fclose($handle);
-
-                $processedPayload = unserialize($originalPayload);
-                $processedPayload['attempts'] = $attempts;
-                $processedPayload['jobId'] = $jobId;
-
-
-                return ['id' => $jobId, 'payload' => serialize($processedPayload)];
-            } else {
+            if (!flock($handle, LOCK_EX | LOCK_NB)) {
                 fclose($handle);
                 continue;
             }
+
+            $content = stream_get_contents($handle);
+            $jobData = @unserialize((string) $content);
+
+            if (!is_array($jobData)) {
+                flock($handle, LOCK_UN);
+                fclose($handle);
+                error_log("Failed to unserialize job file: {$file}");
+                @unlink($file);
+                continue;
+            }
+
+            if (isset($jobData['processAfter']) && $jobData['processAfter'] > microtime(true)) {
+                flock($handle, LOCK_UN);
+                fclose($handle);
+                continue;
+            }
+
+            $originalPayload = $jobData['payload'] ?? null;
+            if (!is_string($originalPayload) || $originalPayload === '') {
+                flock($handle, LOCK_UN);
+                fclose($handle);
+                error_log("Job file {$file} has no payload.");
+                @unlink($file);
+                continue;
+            }
+
+            @unlink($file);
+            flock($handle, LOCK_UN);
+            fclose($handle);
+
+            $processedPayload = @unserialize($originalPayload);
+            if (!is_array($processedPayload)) {
+                error_log("Job file {$file} payload is not a serialized array.");
+                continue;
+            }
+
+            $processedPayload['attempts'] = (int) ($jobData['attempts'] ?? 0);
+
+            return [
+                'id' => null,
+                'payload' => serialize($processedPayload),
+                'queue' => (string) ($jobData['queue'] ?? $queue),
+                'attempts' => (int) ($jobData['attempts'] ?? 0),
+                'priority' => (int) ($jobData['priority'] ?? QueuePriority::NORMAL->value),
+            ];
         }
 
         return null;
     }
 
-    public function count(): int
+    public function delete(int $jobId): bool
     {
-        $files = glob("{$this->queuePath}/*.job");
-        if (!empty($files)) {
-            FileExistenceCache::preload($files);
-        }
+        // The job file is removed when it is claimed.
+        return true;
+    }
+
+    public function deleteUnfenced(int $jobId): bool
+    {
+        // The job file is removed when it is claimed.
+        return true;
+    }
+
+    public function fail(int $jobId, array $metadata = []): bool
+    {
+        // No row is kept for file jobs; a failure is only reported by the caller.
+        return true;
+    }
+
+    public function requeue(int $jobId, int $delayMilliseconds = 0, ?int $priority = null): bool
+    {
+        throw new \LogicException(
+            'FileQueue cannot requeue a job: the job file is removed when it is claimed. Use the database driver.'
+        );
+    }
+
+    public function requeueUnfenced(int $jobId, int $delayMilliseconds = 0, ?int $priority = null): bool
+    {
+        throw new \LogicException(
+            'FileQueue cannot requeue a job: the job file is removed when it is claimed. Use the database driver.'
+        );
+    }
+
+    public function release(int $jobId, int $delayMilliseconds = 0): bool
+    {
+        throw new \LogicException(
+            'FileQueue cannot release a job: the job file is removed when it is claimed. Use the database driver.'
+        );
+    }
+
+    public function renewLease(int $jobId): bool
+    {
+        // A file job is not leased.
+        return true;
+    }
+
+    public function updateMetadata(int $jobId, array $metadata): bool
+    {
+        // No row is kept for file jobs, so there is no metadata to merge.
+        return true;
+    }
+
+    public function setWorkerId(string $workerId): void
+    {
+        // No leases, so no worker id is written.
+    }
+
+    public function reapExpired(int $limit = 100): int
+    {
+        // A file job is not leased.
+        return 0;
+    }
+
+    public function getNextJobDelay(string $queue = 'default'): ?float
+    {
+        // Delayed files stay on disk and pop() skips them until due.
+        return 0.0;
+    }
+
+    public function count(string $queue = 'default'): int
+    {
+        $files = glob("{$this->queuePath}/*_{$queue}_*.job") ?: [];
+
         return count($files);
     }
 
-    public function clear(): void
+    public function clear(string $queue = 'default'): void
     {
-        $files = glob("{$this->queuePath}/*.job");
+        $files = glob("{$this->queuePath}/*_{$queue}_*.job") ?: [];
+
         if (!empty($files)) {
             FileExistenceCache::preload($files);
         }
+
         foreach ($files as $file) {
             if (FileExistenceCache::exists($file)) {
                 unlink($file);
             }
         }
-    }
-
-    public function release(int $jobId, int $delay = 0): void
-    {
-    }
-
-    public function getNextJobDelay(string $queue = 'default'): ?float
-    {
-        return 0;
     }
 }

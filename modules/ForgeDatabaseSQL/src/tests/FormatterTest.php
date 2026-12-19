@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\ForgeDatabaseSQL\Tests;
 
+use Modules\ForgeDatabaseSQL\DB\Attributes\Column;
+use Modules\ForgeDatabaseSQL\DB\Enums\ColumnType;
 use Modules\ForgeDatabaseSQL\DB\Schema\MySqlFormatter;
 use Modules\ForgeDatabaseSQL\DB\Schema\SqliteFormatter;
 use Modules\ForgeDatabaseSQL\DB\Schema\PostgreSqlFormatter;
@@ -41,6 +43,25 @@ final class FormatterTest extends TestCase
         $result = $f->formatColumn('id', ['type' => 'INTEGER', 'nullable' => false, 'primary' => true, 'unique' => false, 'autoIncrement' => true]);
         $this->assertStringContainsString('AUTO_INCREMENT', $result);
         $this->assertStringContainsString('PRIMARY KEY', $result);
+    }
+
+    #[Test("MySQL: auto-increment column has no DEFAULT")]
+    public function mysql_auto_increment_has_no_default(): void
+    {
+        $column = new Column(name: 'id', type: ColumnType::INTEGER, primaryKey: true, autoIncrement: true);
+
+        $f = new MySqlFormatter();
+        $result = $f->formatColumn('id', [
+            'type' => 'INTEGER',
+            'nullable' => false,
+            'primary' => true,
+            'unique' => false,
+            'autoIncrement' => true,
+            'default' => $column->default,
+        ]);
+
+        $this->assertNull($column->default);
+        $this->assertStringNotContainsString('DEFAULT', $result);
     }
 
     #[Test("MySQL: INTEGER primary key without autoIncrement omits AUTO_INCREMENT")]
@@ -338,7 +359,45 @@ final class FormatterTest extends TestCase
         $this->assertStringContainsString('"name"', $result);
     }
 
+    #[Test("MySQL: BIGINT stays BIGINT")]
+    public function mysql_bigint(): void
+    {
+        $f = new MySqlFormatter();
+        $result = $f->formatColumn('available_at', ['type' => 'BIGINT', 'nullable' => false, 'primary' => false, 'unique' => false, 'autoIncrement' => false]);
+
+        $this->assertStringContainsString('BIGINT', $result);
+    }
+
     // ──────────────── PostgreSqlFormatter ────────────────
+
+    #[Test("PostgreSQL: auto-increment column is SERIAL without a default")]
+    public function pgsql_auto_increment(): void
+    {
+        $f = new PostgreSqlFormatter();
+        $result = $f->formatColumn('id', ['type' => 'INTEGER', 'nullable' => false, 'primary' => true, 'unique' => false, 'autoIncrement' => true, 'default' => 0]);
+
+        $this->assertStringContainsString('SERIAL', $result);
+        $this->assertStringContainsString('PRIMARY KEY', $result);
+        $this->assertStringNotContainsString('DEFAULT', $result);
+    }
+
+    #[Test("PostgreSQL: BIGINT auto-increment is BIGSERIAL")]
+    public function pgsql_bigserial(): void
+    {
+        $f = new PostgreSqlFormatter();
+        $result = $f->formatColumn('id', ['type' => 'BIGINT', 'nullable' => false, 'primary' => true, 'unique' => false, 'autoIncrement' => true]);
+
+        $this->assertStringContainsString('BIGSERIAL', $result);
+    }
+
+    #[Test("PostgreSQL: plain BIGINT stays BIGINT")]
+    public function pgsql_bigint(): void
+    {
+        $f = new PostgreSqlFormatter();
+        $result = $f->formatColumn('available_at', ['type' => 'BIGINT', 'nullable' => false, 'primary' => false, 'unique' => false, 'autoIncrement' => false]);
+
+        $this->assertStringContainsString('BIGINT', $result);
+    }
 
     #[Test("PostgreSQL: basic column types map correctly")]
     public function pgsql_format_column_types(): void

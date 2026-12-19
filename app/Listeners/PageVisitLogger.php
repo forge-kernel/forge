@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Listeners;
 
 use App\Events\TestPageVisitedEvent;
-use Modules\ForgeEvents\Attributes\EventListener;
+use Capability\ForgeEvents\Attributes\EventListener;
 
 class PageVisitLogger
 {

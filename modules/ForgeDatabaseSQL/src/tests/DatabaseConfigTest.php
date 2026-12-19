@@ -44,6 +44,54 @@ final class DatabaseConfigTest extends TestCase
         $this->assertStringNotContainsString('charset', $dsn);
     }
 
+    #[Test("pgsql DSN carries sslmode and sslrootcert when set")]
+    public function pgsql_dsn_ssl(): void
+    {
+        $config = new DatabaseConfig(
+            'pgsql',
+            'forge',
+            'pg.example.com',
+            'admin',
+            'pass',
+            5433,
+            sslmode: 'verify-full',
+            sslrootcert: '/etc/ssl/ca.pem',
+        );
+
+        $dsn = $config->getDsn();
+
+        $this->assertStringContainsString(';sslmode=verify-full', $dsn);
+        $this->assertStringContainsString(';sslrootcert=/etc/ssl/ca.pem', $dsn);
+    }
+
+    #[Test("pgsql DSN has no ssl option by default")]
+    public function pgsql_dsn_without_ssl(): void
+    {
+        $this->assertStringNotContainsString('sslmode', (new DatabaseConfig('pgsql', 'forge'))->getDsn());
+    }
+
+    #[Test("mysql DSN ignores ssl settings")]
+    public function mysql_dsn_ignores_ssl(): void
+    {
+        $config = new DatabaseConfig('mysql', 'forge', sslmode: 'require');
+
+        $this->assertStringNotContainsString('sslmode', $config->getDsn());
+    }
+
+    #[Test("an unknown sslmode is refused")]
+    public function invalid_sslmode(): void
+    {
+        $threw = false;
+
+        try {
+            new DatabaseConfig('pgsql', 'forge', sslmode: 'sometimes');
+        } catch (InvalidArgumentException) {
+            $threw = true;
+        }
+
+        $this->assertTrue($threw);
+    }
+
     #[Test("mysql default port is 3306")]
     public function mysql_default_port(): void
     {
@@ -83,6 +131,13 @@ final class DatabaseConfigTest extends TestCase
         $config = new DatabaseConfig('mysql', 'forge');
         $options = $config->getOptions();
         $this->assertArrayHasKey(constant('PDO::ATTR_PERSISTENT'), $options);
+    }
+
+    #[Test("persistent connections can be turned off")]
+    public function persistent_can_be_disabled(): void
+    {
+        $config = new DatabaseConfig('mysql', 'forge', persistent: false);
+        $this->assertArrayNotHasKey(constant('PDO::ATTR_PERSISTENT'), $config->getOptions());
     }
 
     #[Test("getter returns stored values")]

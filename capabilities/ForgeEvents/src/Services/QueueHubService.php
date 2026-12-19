@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace Capability\ForgeEvents\Services;
 
-use Capability\ForgeEvents\Queues\DatabaseQueue;
-use Capability\ForgeSqlOrm\ORM\Paginator;
+use Capability\ForgeEvents\Contracts\QueueInterface;
+use Capability\ForgeEvents\Enums\QueuePriority;
+use Modules\ForgeSqlOrm\ORM\Paginator;
 use Forge\Core\Contracts\Database\QueryBuilderInterface;
 use Forge\Core\Helpers\Url;
 
 class QueueHubService
 {
     public function __construct(
-        private readonly QueryBuilderInterface $queryBuilder
+        private readonly QueryBuilderInterface $queryBuilder,
+        private readonly QueueInterface $queue,
     ) {
     }
 
@@ -78,11 +80,8 @@ class QueueHubService
         if (!empty($job['reserved_at'])) {
             return 'processing';
         }
-        if (!empty($job['process_at'])) {
-            $processAt = strtotime($job['process_at']);
-            if ($processAt > time()) {
-                return 'scheduled';
-            }
+        if ($this->availableAt($job) > $this->nowMs()) {
+            return 'scheduled';
         }
         return 'pending';
     }
@@ -95,31 +94,61 @@ class QueueHubService
             ->get(), 'queue');
     }
 
+    /**
+     * Totals over every queue, summed from the grouped query so the SQL lives
+     * in one place.
+     */
     public function getStats(): array
     {
-        $now = date('Y-m-d H:i:s');
+        $stats = ['total' => 0, 'pending' => 0, 'processing' => 0, 'failed' => 0];
 
-        $stats = $this->queryBuilder->reset()
+        foreach ($this->getStatsByQueue() as $row) {
+            $stats['total'] += $row['total'];
+            $stats['pending'] += $row['pending'];
+            $stats['processing'] += $row['processing'];
+            $stats['failed'] += $row['failed'];
+        }
+
+        return $stats;
+    }
+
+    /**
+     * Counts per queue in one aggregate query.
+     *
+     * @return array<string, array{total: int, pending: int, processing: int, failed: int}>
+     */
+    public function getStatsByQueue(): array
+    {
+        $nowMs = $this->nowMs();
+
+        $rows = $this->queryBuilder->reset()
             ->setTable('queue_jobs')
-            ->selectRaw("COUNT(*) as total")
-            ->selectRaw("COUNT(CASE WHEN failed_at IS NOT NULL THEN 1 END) as failed")
-            ->selectRaw("COUNT(CASE WHEN reserved_at IS NOT NULL AND failed_at IS NULL THEN 1 END) as processing")
+            ->selectRaw('queue')
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw('COUNT(CASE WHEN failed_at IS NOT NULL THEN 1 END) as failed')
+            ->selectRaw('COUNT(CASE WHEN reserved_at IS NOT NULL AND failed_at IS NULL THEN 1 END) as processing')
             ->selectRaw("
             COUNT(CASE WHEN
                 reserved_at IS NULL AND
                 failed_at IS NULL AND
-                (process_at IS NULL OR process_at <= :now)
+                available_at <= :now_ms
             THEN 1 END) as pending",
-                ['now' => $now]
+                ['now_ms' => $nowMs]
             )
-            ->first();
+            ->groupBy('queue')
+            ->get();
 
-        return [
-            'total' => (int) ($stats['total'] ?? 0),
-            'pending' => (int) ($stats['pending'] ?? 0),
-            'processing' => (int) ($stats['processing'] ?? 0),
-            'failed' => (int) ($stats['failed'] ?? 0),
-        ];
+        $stats = [];
+        foreach ($rows as $row) {
+            $stats[(string) $row['queue']] = [
+                'total' => (int) $row['total'],
+                'pending' => (int) $row['pending'],
+                'processing' => (int) $row['processing'],
+                'failed' => (int) $row['failed'],
+            ];
+        }
+
+        return $stats;
     }
 
     public function retryJob(int $jobId): bool
@@ -134,26 +163,9 @@ class QueueHubService
                 return false;
             }
 
-            $payload = $this->parsePayload($job['payload']);
-            if (!$payload) {
-                return false;
-            }
-
-            $databaseQueue = new DatabaseQueue($this->queryBuilder);
-            $databaseQueue->push(
-                $job['payload'],
-                (int) ($job['priority'] ?? 100),
-                0,
-                (int) ($job['max_retries'] ?? 1),
-                $job['queue'] ?? 'default'
-            );
-
-            $this->queryBuilder->reset()
-                ->setTable('queue_jobs')
-                ->where('id', '=', $jobId)
-                ->delete();
-
-            return true;
+            // One transaction in the driver: replacement inserted, old row
+            // deleted, attempts carried over, priority preserved.
+            return $this->queue->requeueUnfenced($jobId, 0);
         } catch (\Throwable) {
             return false;
         }
@@ -162,11 +174,7 @@ class QueueHubService
     public function deleteJob(int $jobId): bool
     {
         try {
-            $this->queryBuilder->reset()
-                ->setTable('queue_jobs')
-                ->where('id', '=', $jobId)
-                ->delete();
-            return true;
+            return $this->queue->deleteUnfenced($jobId);
         } catch (\Throwable) {
             return false;
         }
@@ -175,24 +183,9 @@ class QueueHubService
     public function triggerJob(int $jobId): bool
     {
         try {
-            $job = $this->queryBuilder->reset()
-                ->setTable('queue_jobs')
-                ->where('id', '=', $jobId)
-                ->first();
-
-            if (!$job) {
-                return false;
-            }
-
-            $this->queryBuilder->reset()
-                ->setTable('queue_jobs')
-                ->where('id', '=', $jobId)
-                ->update([
-                    'reserved_at' => null,
-                    'process_at' => date('Y-m-d H:i:s'),
-                ]);
-
-            return true;
+            // Ops path: a runnable copy replaces the row, whatever worker holds
+            // it. The old lease dies with the row, so its owner loses the fence.
+            return $this->queue->requeueUnfenced($jobId, 0);
         } catch (\Throwable) {
             return false;
         }
@@ -224,18 +217,18 @@ class QueueHubService
     private function buildFilteredQuery(array $filters): QueryBuilderInterface
     {
         $query = $this->queryBuilder->reset()->setTable('queue_jobs');
-        $now = date('Y-m-d H:i:s');
+        $nowMs = $this->nowMs();
 
         if (!empty($filters['status'])) {
             $status = $filters['status'];
             $query = match ($status) {
                 'pending' => $query->whereNull('reserved_at')
                     ->whereNull('failed_at')
-                    ->whereRaw('(process_at IS NULL OR process_at <= :now)', ['now' => $now]),
+                    ->whereRaw('available_at <= :now_ms', ['now_ms' => $nowMs]),
                 'processing' => $query->whereNotNull('reserved_at')
                     ->whereNull('failed_at'),
                 'failed' => $query->whereNotNull('failed_at'),
-                'scheduled' => $query->whereRaw('process_at > :now', ['now' => $now])
+                'scheduled' => $query->whereRaw('available_at > :now_ms', ['now_ms' => $nowMs])
                     ->whereNull('reserved_at')
                     ->whereNull('failed_at'),
                 default => $query,
@@ -265,10 +258,11 @@ class QueueHubService
             'id' => (int) $job['id'],
             'queue' => $job['queue'] ?? 'default',
             'status' => $status,
-            'priority' => (int) ($job['priority'] ?? 100),
+            'priority' => (int) ($job['priority'] ?? QueuePriority::NORMAL->value),
             'attempts' => (int) ($job['attempts'] ?? 0),
             'max_retries' => (int) ($job['max_retries'] ?? 1),
             'created_at' => $job['created_at'] ?? null,
+            'available_at' => $this->availableAt($job),
             'process_at' => $job['process_at'] ?? null,
             'reserved_at' => $job['reserved_at'] ?? null,
             'failed_at' => $job['failed_at'] ?? null,
@@ -280,7 +274,7 @@ class QueueHubService
                 'payload' => $payloadData,
                 'metadata' => [
                     'queue' => $job['queue'] ?? 'default',
-                    'priority' => (int) ($job['priority'] ?? 100),
+                    'priority' => (int) ($job['priority'] ?? QueuePriority::NORMAL->value),
                     'attempts' => (int) ($job['attempts'] ?? 0),
                     'max_retries' => (int) ($job['max_retries'] ?? 1),
                 ],
@@ -288,5 +282,31 @@ class QueueHubService
         }
 
         return $enriched;
+    }
+
+    /**
+     * Scheduling instant in epoch milliseconds. Rows written before the
+     * available_at migration fall back to process_at.
+     */
+    private function availableAt(array $job): int
+    {
+        $availableAt = $job['available_at'] ?? null;
+
+        if ($availableAt !== null && $availableAt !== '') {
+            return (int) $availableAt;
+        }
+
+        $processAt = $job['process_at'] ?? null;
+
+        if (is_string($processAt) && $processAt !== '') {
+            return (int) strtotime($processAt) * 1000;
+        }
+
+        return 0;
+    }
+
+    private function nowMs(): int
+    {
+        return (int) floor(microtime(true) * 1000);
     }
 }

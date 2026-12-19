@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\ForgeNotification\Services;
 
-use Modules\ForgeEvents\Exceptions\EventException;
-use Modules\ForgeEvents\Services\EventDispatcher;
+use Capability\ForgeEvents\Exceptions\EventException;
+use Capability\ForgeEvents\Services\EventDispatcher;
 use Modules\ForgeNotification\Channels\EmailChannel;
 use Modules\ForgeNotification\Channels\PushChannel;
 use Modules\ForgeNotification\Channels\SmsChannel;

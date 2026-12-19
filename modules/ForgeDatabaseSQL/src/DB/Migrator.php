@@ -19,6 +19,7 @@ use PDO;
 use ReflectionException;
 use RuntimeException;
 use ReflectionClass;
+use PDOException;
 use Throwable;
 
 final class Migrator
@@ -366,12 +367,38 @@ final class Migrator
             foreach ($pendingMigrations as $migrationPath) {
                 $this->runMigration($migrationPath, true);
             }
-            $this->connection->commit();
+            $this->commitBatch();
         } catch (Throwable $e) {
-            $this->connection->rollBack();
+            $this->rollBackBatch();
             throw $e;
         } finally {
             $this->currentBatch = null;
+        }
+    }
+
+    /**
+     * MySQL commits DDL implicitly, so the transaction is gone before commit()
+     * runs. That is not an error: the migration has already applied.
+     */
+    private function commitBatch(): void
+    {
+        try {
+            $this->connection->commit();
+        } catch (PDOException $e) {
+            if (!str_contains($e->getMessage(), 'no active transaction')) {
+                throw $e;
+            }
+        }
+    }
+
+    private function rollBackBatch(): void
+    {
+        try {
+            $this->connection->rollBack();
+        } catch (PDOException $e) {
+            if (!str_contains($e->getMessage(), 'no active transaction')) {
+                throw $e;
+            }
         }
     }
 

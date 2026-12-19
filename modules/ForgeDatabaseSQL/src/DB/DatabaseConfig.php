@@ -12,6 +12,17 @@ final class DatabaseConfig implements DatabaseConfigInterface
 {
     private readonly int $port;
 
+    private const array SSL_MODES = [
+        "disable",
+        "allow",
+        "prefer",
+        "require",
+        "verify-ca",
+        "verify-full",
+    ];
+
+    private readonly string $sslSuffix;
+
     private array $driverOptions = [
         "sqlite" => [
             "dsn" => "sqlite:%Database%",
@@ -20,15 +31,11 @@ final class DatabaseConfig implements DatabaseConfigInterface
         "mysql" => [
             "dsn" =>
                 "mysql:host=%host%;port=%port%;dbname=%Database%;charset=%charset%",
-            "options" => [
-                PDO::ATTR_PERSISTENT => true,
-            ],
+            "options" => [],
         ],
         "pgsql" => [
-            "dsn" => "pgsql:host=%host%;port=%port%;dbname=%Database%",
-            "options" => [
-                PDO::ATTR_PERSISTENT => true,
-            ],
+            "dsn" => "pgsql:host=%host%;port=%port%;dbname=%Database%%ssl%",
+            "options" => [],
         ],
     ];
 
@@ -39,14 +46,55 @@ final class DatabaseConfig implements DatabaseConfigInterface
         private readonly string $username = "",
         private readonly string $password = "",
         ?int $port = null,
-        private readonly string $charset = "utf8mb4"
+        private readonly string $charset = "utf8mb4",
+        bool $persistent = true,
+        private readonly ?string $sslmode = null,
+        private readonly ?string $sslrootcert = null,
     ) {
         $this->validateDriver();
+        $this->validateSslmode();
+
+        // pgsql only: libpq takes the SSL mode and CA file in the DSN. A
+        // managed host that requires TLS sets DB_SSLMODE=require, or
+        // DB_SSLMODE=verify-full plus DB_SSLROOTCERT.
+        $ssl = "";
+
+        if ($this->driver === "pgsql") {
+            if ($this->sslmode !== null && $this->sslmode !== "") {
+                $ssl .= ";sslmode=" . $this->sslmode;
+            }
+
+            if ($this->sslrootcert !== null && $this->sslrootcert !== "") {
+                $ssl .= ";sslrootcert=" . $this->sslrootcert;
+            }
+        }
+
+        $this->sslSuffix = $ssl;
+
+        // A long-lived CLI worker sets DB_PERSISTENT=false: a persistent handle
+        // survives reconnect() and can carry session state across jobs.
+        if ($this->driver !== "sqlite" && $persistent) {
+            $this->driverOptions[$this->driver]["options"][PDO::ATTR_PERSISTENT] = true;
+        }
         $this->port = $port ?? match ($this->driver) {
             'mysql' => 3306,
             'pgsql' => 5432,
             default => 3306,
         };
+    }
+
+    private function validateSslmode(): void
+    {
+        if ($this->sslmode === null || $this->sslmode === "") {
+            return;
+        }
+
+        if (!in_array($this->sslmode, self::SSL_MODES, true)) {
+            throw new InvalidArgumentException(
+                "Unsupported sslmode: {$this->sslmode}. Use one of: "
+                . implode(", ", self::SSL_MODES)
+            );
+        }
     }
 
     private function validateDriver(): void
@@ -61,8 +109,8 @@ final class DatabaseConfig implements DatabaseConfigInterface
     public function getDsn(): string
     {
         return str_replace(
-            ["%host%", "%port%", "%Database%", "%charset%"],
-            [$this->host, $this->port, $this->database, $this->charset],
+            ["%host%", "%port%", "%Database%", "%charset%", "%ssl%"],
+            [$this->host, $this->port, $this->database, $this->charset, $this->sslSuffix],
             $this->driverOptions[$this->driver]["dsn"]
         );
     }

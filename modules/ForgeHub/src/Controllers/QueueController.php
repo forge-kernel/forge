@@ -9,7 +9,7 @@ use Modules\ForgeHub\Controllers\Traits\QueueFilterActions;
 use Modules\ForgeHub\Controllers\Traits\QueueJobActions;
 use Modules\ForgeHub\Controllers\Traits\QueueSelectionActions;
 use Modules\ForgeHub\Controllers\Traits\QueueSortActions;
-use Modules\ForgeEvents\Services\QueueHubService;
+use Capability\ForgeEvents\Services\QueueHubService;
 use Modules\ForgeSqlOrm\ORM\Paginator;
 use Modules\ForgeWire\Attributes\Reactive;
 use Modules\ForgeWire\Attributes\State;

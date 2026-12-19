@@ -28,7 +28,7 @@ final class BillingGenerateInvoicesCommand extends Command
     public function __construct(
         private readonly CentralQueryBuilderInterface $centralQueryBuilder,
         private readonly BillingPlanService $planService,
-        private readonly \Modules\ForgeEvents\Services\EventDispatcher $eventDispatcher,
+        private readonly \Capability\ForgeEvents\Services\EventDispatcher $eventDispatcher,
     ) {
     }
 

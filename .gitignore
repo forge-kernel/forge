@@ -118,3 +118,5 @@ kernel/*
 /public/assets/modules/*
 /storage/framework/*
 /nbproject/private/
+.codeedit/*
+.freebuff/*

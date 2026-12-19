@@ -384,4 +384,55 @@ final class QueryBuilderTest extends TestCase
         $this->assertFalse($this->builder->table('test_table')->hasOrder());
         $this->assertTrue($this->builder->table('test_table')->orderBy('name', 'ASC')->hasOrder());
     }
+
+    #[Test("skipLocked adds SKIP LOCKED only with a row lock on mysql or pgsql")]
+    public function skip_locked_is_driver_gated(): void
+    {
+        $this->assertSame('sqlite', $this->builder->getConnection()->getDriver());
+
+        $sql = $this->captureSelect(fn($qb) => $qb->lockForUpdate()->skipLocked());
+        $this->assertTrue(!str_contains($sql, 'SKIP LOCKED'));
+
+        $mysqlSql = $this->captureSelect(fn($qb) => $qb->lockForUpdate()->skipLocked(), 'mysql');
+        $this->assertTrue(str_contains($mysqlSql, 'FOR UPDATE SKIP LOCKED'));
+
+        $noLock = $this->captureSelect(fn($qb) => $qb->skipLocked(), 'mysql');
+        $this->assertTrue(!str_contains($noLock, 'SKIP LOCKED'));
+    }
+
+    private function captureSelect(callable $apply, string $driver = 'sqlite'): string
+    {
+        $captured = new \ArrayObject();
+        $pdo = $this->pdo;
+
+        $conn = new class($pdo, $captured, $driver) implements DatabaseConnectionInterface {
+            public function __construct(
+                private \PDO $pdo,
+                private \ArrayObject $captured,
+                private string $driver
+            ) {
+            }
+
+            public function getPdo(): \PDO { return $this->pdo; }
+            public function exec(string $statement): int|false { return $this->pdo->exec($statement); }
+
+            public function prepare(string $statement): \PDOStatement
+            {
+                $this->captured[] = $statement;
+
+                return $this->pdo->prepare('SELECT 1 AS one');
+            }
+
+            public function query(string $statement): \PDOStatement { return $this->pdo->query($statement); }
+            public function beginTransaction(): bool { return $this->pdo->beginTransaction(); }
+            public function commit(): bool { return $this->pdo->commit(); }
+            public function rollBack(): bool { return $this->pdo->rollBack(); }
+            public function getDriver(): string { return $this->driver; }
+        };
+
+        $builder = new QueryBuilder($conn);
+        $apply($builder->table('test_table'))->first();
+
+        return (string) $captured[count($captured) - 1];
+    }
 }

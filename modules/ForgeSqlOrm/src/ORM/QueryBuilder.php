@@ -26,6 +26,7 @@ final class QueryBuilder implements QueryBuilderInterface
     private ?int                        $limit = null,
     private ?int                        $offset = null,
     private bool                        $forUpdate = false,
+    private bool                        $skipLocked = false,
     private array                       $joins = []
   )
   {
@@ -43,6 +44,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $this->joins
     );
   }
@@ -59,6 +61,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $this->joins
     );
   }
@@ -88,6 +91,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $this->joins
     );
   }
@@ -106,6 +110,7 @@ final class QueryBuilder implements QueryBuilderInterface
         limit: $this->limit,
         offset: $this->offset,
         forUpdate: $this->forUpdate,
+        skipLocked: $this->skipLocked,
         joins: $this->joins
       );
     }
@@ -122,6 +127,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $this->joins
     );
   }
@@ -150,6 +156,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $this->joins
     );
   }
@@ -167,6 +174,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $this->joins
     );
   }
@@ -184,6 +192,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $this->joins
     );
   }
@@ -205,6 +214,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $this->joins
     );
   }
@@ -224,6 +234,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $this->joins
     );
   }
@@ -249,6 +260,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $this->joins
     );
   }
@@ -275,6 +287,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $count,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $this->joins
     );
   }
@@ -291,6 +304,24 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: true,
+      skipLocked: $this->skipLocked,
+      joins: $this->joins
+    );
+  }
+
+  public function skipLocked(): self
+  {
+    return new self(
+      $this->conn,
+      table: $this->table,
+      select: $this->select,
+      where: $this->where,
+      params: $this->params,
+      order: $this->order,
+      limit: $this->limit,
+      offset: $this->offset,
+      forUpdate: $this->forUpdate,
+      skipLocked: true,
       joins: $this->joins
     );
   }
@@ -313,6 +344,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $this->joins
     );
   }
@@ -364,6 +396,10 @@ final class QueryBuilder implements QueryBuilderInterface
 
     if ($this->forUpdate && in_array($this->conn->getDriver(), ['mysql', 'pgsql'], true)) {
       $sql .= ' FOR UPDATE';
+
+      if ($this->skipLocked) {
+        $sql .= ' SKIP LOCKED';
+      }
     }
 
     return $sql;
@@ -543,6 +579,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $this->joins
     );
   }
@@ -569,6 +606,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $joins
     );
   }
@@ -595,6 +633,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $joins
     );
   }
@@ -621,6 +660,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $joins
     );
   }
@@ -639,6 +679,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $this->joins
     );
   }
@@ -660,6 +701,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $this->joins
     );
   }
@@ -687,6 +729,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $n,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $this->joins
     );
   }
@@ -915,6 +958,7 @@ final class QueryBuilder implements QueryBuilderInterface
       limit: $this->limit,
       offset: $this->offset,
       forUpdate: $this->forUpdate,
+      skipLocked: $this->skipLocked,
       joins: $this->joins
     );
   }

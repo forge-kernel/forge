@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\ForgeNotification\Channels;
 
-use Modules\ForgeEvents\Exceptions\EventException;
-use Modules\ForgeEvents\Services\EventDispatcher;
+use Capability\ForgeEvents\Exceptions\EventException;
+use Capability\ForgeEvents\Services\EventDispatcher;
 use Modules\ForgeNotification\Contracts\ChannelInterface;
 use Modules\ForgeNotification\Dto\NotificationDto;
 use Modules\ForgeNotification\Dto\SmsNotificationDto;

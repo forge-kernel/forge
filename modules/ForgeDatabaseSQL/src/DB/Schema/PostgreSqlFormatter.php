@@ -22,7 +22,7 @@ final class PostgreSqlFormatter implements FormatterInterface
             $this->getPrimaryKeyClause($attributes),
             $attributes['unique'] ? 'UNIQUE' : '',
             isset($attributes['check']) ? "CHECK ({$attributes['check']})" : '',
-            isset($attributes['default']) ?
+            isset($attributes['default']) && !($attributes['autoIncrement'] ?? false) ?
                 $this->formatDefault($attributes['default']) : ''
         ];
 
@@ -50,6 +50,7 @@ final class PostgreSqlFormatter implements FormatterInterface
             'STRING' => isset($attributes['length']) ? "VARCHAR({$attributes['length']})" : 'VARCHAR(255)',
             'TEXT' => 'TEXT',
             'INTEGER' => $this->formatInteger($attributes),
+            'BIGINT' => $this->formatInteger($attributes),
             'BOOLEAN' => 'BOOLEAN',
             'FLOAT' => 'REAL',
             'DECIMAL' => $this->formatDecimal($attributes),
@@ -66,7 +67,11 @@ final class PostgreSqlFormatter implements FormatterInterface
 
     private function formatInteger(array $attributes): string
     {
-        return 'INTEGER';
+        if ($attributes['autoIncrement'] ?? false) {
+            return $attributes['type'] === 'BIGINT' ? 'BIGSERIAL' : 'SERIAL';
+        }
+
+        return $attributes['type'];
     }
 
     private function formatDecimal(array $attributes): string

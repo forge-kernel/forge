@@ -19,26 +19,40 @@ class Connection implements DatabaseConnectionInterface
 {
   private PDO $pdo;
 
-  public function __construct(DatabaseConfigInterface $config)
+  public function __construct(private readonly DatabaseConfigInterface $config)
   {
-    $dsn = $config->getDsn();
+    $this->connect();
+  }
+
+  /**
+   * Close and re-open the PDO handle with the same DSN and options.
+   * QueryBuilder keeps this object, so no call site changes.
+   */
+  public function reconnect(): void
+  {
+    $this->connect();
+  }
+
+  private function connect(): void
+  {
+    $dsn = $this->config->getDsn();
     $pdoOptionsToUse = array_merge(
       [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
       ],
-      $config->getOptions(),
+      $this->config->getOptions(),
     );
 
     try {
       $this->pdo = new PDO(
         $dsn,
-        $config->getUsername(),
-        $config->getPassword(),
+        $this->config->getUsername(),
+        $this->config->getPassword(),
         $pdoOptionsToUse,
       );
 
-      if ($config->getDriver() === "sqlite") {
+      if ($this->config->getDriver() === "sqlite") {
         $this->pdo->exec("PRAGMA journal_mode = WAL;");
         $this->pdo->exec("PRAGMA synchronous = NORMAL;");
         $this->pdo->exec("PRAGMA foreign_keys = ON;");

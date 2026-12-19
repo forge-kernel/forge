@@ -8,6 +8,8 @@ use Capability\ForgeEvents\Attributes\Event;
 use Capability\ForgeEvents\Attributes\Schedule;
 use Capability\ForgeEvents\Cron\MaintenanceResult;
 use Capability\ForgeEvents\Cron\MaintenanceTask;
+use Capability\ForgeEvents\Contracts\ClockInterface;
+use Capability\ForgeEvents\Services\DatabaseClock;
 use Capability\ForgeEvents\Services\EventDispatcher;
 use Forge\Core\Contracts\Database\QueryBuilderInterface;
 use Forge\Core\DI\Attributes\Injectable;
@@ -29,18 +31,16 @@ use ReflectionClass;
 #[Injectable]
 final class MaintenanceManager
 {
-    /**
-     * A reserved job older than this (seconds) is considered stuck after a
-     * worker crash and is re-seeded by seedAll. Fresh reservations just mean
-     * the worker is processing the chain right now.
-     */
-    private const int RESERVED_RECLAIM_SECONDS = 600;
-
     public function __construct(
         private readonly Container $container,
         private readonly EventDispatcher $dispatcher,
         private readonly QueryBuilderInterface $queryBuilder,
-    ) {}
+        ?ClockInterface $clock = null,
+    ) {
+        $this->clock = $clock ?? new DatabaseClock($queryBuilder);
+    }
+
+    private readonly ClockInterface $clock;
 
     /**
      * Execute one cycle of the event's maintenance task, persist any reported
@@ -66,7 +66,7 @@ final class MaintenanceManager
     }
 
     /**
-     * Seed the maintenance chain from HTTP if no pending job already exists for
+     * Seed the maintenance chain from HTTP if no live job already exists for
      * this event. Idempotent — safe to call on every request.
      */
     public function seed(object $event): void
@@ -84,12 +84,12 @@ final class MaintenanceManager
      * cron + pipelines queues — no N+1 — and only the missing chains are
      * dispatched.
      *
-     * A job counts as "live" while it is pending OR freshly reserved (the queue
-     * worker is currently processing it) — otherwise, with a worker running,
+     * A job counts as "live" while it is pending or its lease is still valid
+     * (the queue worker is processing it) — otherwise, with a worker running,
      * every request would re-seed the whole chain whenever the worker happened
-     * to have reserved the jobs. Only chains whose reservation is older than
-     * the reclaim window (stuck after a worker crash) are considered dead and
-     * re-seeded. Idempotent, so it is safe to run on every request.
+     * to have reserved the jobs. Only chains whose lease has expired (stuck
+     * after a worker crash) are considered dead and re-seeded; the reaper
+     * clears those leases. Idempotent, so it is safe to run on every request.
      *
      * @param array<int, class-string> $eventClasses
      */
@@ -99,43 +99,67 @@ final class MaintenanceManager
             return;
         }
 
-        $staleBefore = date('Y-m-d H:i:s', time() - self::RESERVED_RECLAIM_SECONDS);
+        $live = $this->liveClasses($eventClasses);
 
-        $pending = [];
+        foreach ($eventClasses as $class) {
+            if ($live['unknown'] || isset($live['classes'][$class]) || !class_exists($class)) {
+                continue;
+            }
+
+            $this->dispatcher->dispatch(new $class());
+        }
+    }
+
+    /**
+     * One indexed query over the seed queues for the classes we care about.
+     *
+     * A job is live while it has no failure and its lease is free or still
+     * running. Rows written before the `event_class` column have NULL there:
+     * they count as live so a cutover cannot duplicate a chain.
+     *
+     * @param array<int, class-string> $eventClasses
+     * @return array{unknown: bool, classes: array<class-string, true>}
+     */
+    private function liveClasses(array $eventClasses): array
+    {
+        $nowMs = $this->nowMs();
+        $params = ['now_ms' => $nowMs];
+        $placeholders = [];
+
+        foreach ($eventClasses as $index => $class) {
+            $placeholder = ':event_class_' . $index;
+            $placeholders[] = $placeholder;
+            $params['event_class_' . $index] = $class;
+        }
+
         $rows = $this->queryBuilder
             ->reset()
             ->setTable('queue_jobs')
             ->whereIn('queue', $this->seedQueues())
             ->whereNull('failed_at')
-            ->select('payload', 'reserved_at')
+            ->whereRaw(
+                '(event_class IS NULL OR event_class IN (' . implode(', ', $placeholders) . '))'
+                . ' AND (reserved_until = 0 OR reserved_until > :now_ms)',
+                $params
+            )
+            ->select('event_class')
             ->get();
 
-        foreach ($rows as $row) {
-            $payload = (string) ($row['payload'] ?? '');
-            $reservedAt = (string) ($row['reserved_at'] ?? '');
-            foreach ($eventClasses as $class) {
-                if (isset($pending[$class])) {
-                    continue;
-                }
-                if (!str_contains($payload, $class)) {
-                    continue;
-                }
-                // Live = pending, or a reservation still fresh enough that the
-                // worker is processing it. Only a reservation older than the
-                // reclaim window (stuck after a worker crash) counts as dead.
-                $stuck = $reservedAt !== '' && $reservedAt < $staleBefore;
-                if (!$stuck) {
-                    $pending[$class] = true;
-                }
-            }
-        }
+        $classes = [];
+        $unknown = false;
 
-        foreach ($eventClasses as $class) {
-            if (isset($pending[$class]) || !class_exists($class)) {
+        foreach ($rows as $row) {
+            $class = $row['event_class'] ?? null;
+
+            if ($class === null || $class === '') {
+                $unknown = true;
                 continue;
             }
-            $this->dispatcher->dispatch(new $class());
+
+            $classes[(string) $class] = true;
         }
+
+        return ['unknown' => $unknown, 'classes' => $classes];
     }
 
     /**
@@ -191,15 +215,21 @@ final class MaintenanceManager
 
     private function hasPending(object $event): bool
     {
-        $queue = $this->queueFor($event);
-
         return $this->queryBuilder
+            ->reset()
             ->setTable('queue_jobs')
-            ->where('queue', '=', $queue)
-            ->whereNull('reserved_at')
+            ->where('queue', '=', $this->queueFor($event))
+            ->where('event_class', '=', get_class($event))
             ->whereNull('failed_at')
-            ->where('payload', 'LIKE', '%' . get_class($event) . '%')
-            ->count() > 0;
+            // Free (0) or a lease that has not expired. A job another worker
+            // is running right now is not pending.
+            ->whereRaw('(reserved_until = 0 OR reserved_until > :now_ms)', ['now_ms' => $this->nowMs()])
+            ->exists();
+    }
+
+    private function nowMs(): int
+    {
+        return $this->clock->nowMs();
     }
 
     private function reschedule(object $event, Schedule $schedule): void

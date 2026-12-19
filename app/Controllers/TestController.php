@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Events\TestPageVisitedEvent;
-use Modules\ForgeEvents\Services\EventDispatcher;
+use Capability\ForgeEvents\Services\EventDispatcher;
 use Modules\ForgeMultiTenant\Attributes\TenantScope;
 use Modules\ForgeRouter\Http\CookieJar;
 use Modules\ForgeRouter\Http\Response;

@@ -221,6 +221,32 @@ final class TestRunnerService
 
     private function handleTestFailure(ReflectionMethod $method, Throwable $e): void
     {
+        // markTestSkipped()/markTestIncomplete() throw a marked RuntimeException,
+        // because the attributes are static and cannot depend on the driver.
+        $message = $e->getMessage();
+
+        if (str_starts_with($message, 'TEST_SKIPPED:')) {
+            $this->results['skipped']++;
+            $this->results['skipped_tests'][] = [
+                'class' => $method->getDeclaringClass()->getName(),
+                'method' => $method->getName(),
+                'reason' => trim(substr($message, strlen('TEST_SKIPPED:'))),
+            ];
+
+            return;
+        }
+
+        if (str_starts_with($message, 'TEST_INCOMPLETE:')) {
+            $this->results['incomplete']++;
+            $this->results['incomplete_tests'][] = [
+                'class' => $method->getDeclaringClass()->getName(),
+                'method' => $method->getName(),
+                'reason' => trim(substr($message, strlen('TEST_INCOMPLETE:'))),
+            ];
+
+            return;
+        }
+
         $this->results['failed']++;
         $this->results['failures'][] = [
             'class' => $method->getDeclaringClass()->getName(),

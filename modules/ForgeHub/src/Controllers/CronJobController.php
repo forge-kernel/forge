@@ -6,6 +6,7 @@ namespace Modules\ForgeHub\Controllers;
 
 use Modules\ForgeAuth\Enums\Role;
 use Modules\ForgeHub\Services\CronJobService;
+use Forge\CLI\ArgumentBinder;
 use Forge\Core\DI\Container;
 use Modules\ForgeRouter\Http\Attributes\UseMiddleware;
 use Modules\ForgeRouter\Http\Attributes\RequiresRole;
@@ -570,20 +571,7 @@ final class CronJobController
                         }
                     }
 
-                    $args = [];
-                    foreach ($reflection->getProperties() as $property) {
-                        $argAttrs = $property->getAttributes(\Forge\CLI\Attributes\Arg::class);
-                        if (!empty($argAttrs)) {
-                            $arg = $argAttrs[0]->newInstance();
-                            $args[] = [
-                                'name' => $arg->name,
-                                'description' => $arg->description,
-                                'required' => $arg->required,
-                                'default' => $arg->default,
-                            ];
-                        }
-                    }
-                    $commandData['arguments'] = $args;
+                    $commandData['arguments'] = ArgumentBinder::definitions($className);
 
                     if (!isset($formattedCommands[$prefix])) {
                         $formattedCommands[$prefix] = [];

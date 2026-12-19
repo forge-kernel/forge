@@ -6,8 +6,9 @@ namespace Capability\ForgeEvents\Services;
 
 use Capability\ForgeEvents\Attributes\Event;
 use Capability\ForgeEvents\Attributes\EventListener;
-use Capability\ForgeEvents\Contracts\Queueinterface;
+use Capability\ForgeEvents\Contracts\QueueInterface;
 use Capability\ForgeEvents\Enums\QueuePriority;
+use Capability\ForgeEvents\Events\CacheRefreshEvent;
 use Capability\ForgeEvents\Exceptions\EventException;
 use Capability\ForgeEvents\Queues\DatabaseQueue;
 use Capability\ForgeEvents\Queues\FileQueue;
@@ -15,10 +16,12 @@ use Capability\ForgeEvents\Queues\InMemoryQueue;
 use Forge\CLI\Traits\OutputHelper;
 use Forge\Core\Cache\Attributes\NoCache;
 use Forge\Core\Config\Config;
+use Forge\Core\Contracts\Database\DatabaseConnectionInterface;
 use Forge\Core\Contracts\Database\QueryBuilderInterface;
 use Forge\Core\Contracts\EventDispatcherInterface;
 use Forge\Core\DI\Attributes\Injectable;
 use Forge\Core\DI\Container;
+use Forge\Core\Events\CacheRefreshRequested;
 use Forge\Core\Module\Attributes\Provides;
 use Forge\Exceptions\MissingServiceException;
 use Forge\Exceptions\ResolveParameterException;
@@ -29,20 +32,35 @@ use RuntimeException;
 use Throwable;
 
 #[Injectable(singleton: true)]
-#[Provides(EventDispatcher::class, version: '0.2.1')]
-#[Provides(EventDispatcherInterface::class, version: '0.2.1')]
+#[Provides(EventDispatcher::class, version: '0.3.0')]
+#[Provides(EventDispatcherInterface::class, version: '0.3.0')]
 #[NoCache(reason: 'Contains unserializable database connections')]
 final class EventDispatcher implements EventDispatcherInterface
 {
     use OutputHelper;
     use TimeTrait;
 
+    /**
+     * Envelope version written by serializeEvent(). Bump when the payload shape
+     * changes so an older worker rejects it instead of crashing in reflection.
+     */
+    private const int PAYLOAD_VERSION = 1;
+
+    /**
+     * A running job renews its lease this often. It is one timer per running
+     * job, not a heartbeat per loop iteration.
+     */
+    private const int DEFAULT_RENEW_EVERY_SECONDS = 100;
+
     private array $listeners = [];
     private array $resolvedListeners = [];
-    private Queueinterface $queue;
+    private QueueInterface $queue;
     private Container $container;
     private QueryBuilderInterface $queryBuilder;
     private ?int $currentJobId = null;
+    private bool $jobFailed = false;
+    private mixed $alarmHandler = null;
+    private ?bool $previousAsyncSignals = null;
 
     /**
      * @throws ReflectionException
@@ -56,17 +74,26 @@ final class EventDispatcher implements EventDispatcherInterface
         $this->queue = $this->driverSetup();
     }
 
-    private function driverSetup(): Queueinterface
+    private function driverSetup(): QueueInterface
     {
         $driver = $this->config->get('forge_events.queue_driver', 'database');
-        $adapter = match ($driver) {
-            'file' => new FileQueue("forge_events"),
+
+        return match ($driver) {
+            'file' => new FileQueue('forge_events'),
             'in-memory' => new InMemoryQueue(),
-            'database' => new DatabaseQueue($this->queryBuilder),
+            'database' => new DatabaseQueue($this->queryBuilder, $this->config),
             default => throw new RuntimeException('Unsupported driver')
         };
+    }
 
-        return $adapter;
+    public function queue(): QueueInterface
+    {
+        return $this->queue;
+    }
+
+    public function connection(): DatabaseConnectionInterface
+    {
+        return $this->queryBuilder->getConnection();
     }
 
     public function addListener(string $eventClass, array|callable $handler): void
@@ -80,6 +107,7 @@ final class EventDispatcher implements EventDispatcherInterface
     #[EventListener(Event::class)]
     public function dispatch(object $event): void
     {
+        $event = $this->toQueuedEvent($event);
         $eventMetadata = $this->eventMetadata($event);
         $delayMilliseconds = $this->toMilliseconds($eventMetadata->delay) ?? 0;
 
@@ -93,9 +121,34 @@ final class EventDispatcher implements EventDispatcherInterface
      */
     public function dispatchDelayed(object $event, int $delayMilliseconds): void
     {
+        $event = $this->toQueuedEvent($event);
         $eventMetadata = $this->eventMetadata($event);
 
         $this->pushEvent($event, $eventMetadata, max(0, $delayMilliseconds));
+    }
+
+    /**
+     * Turn a kernel event into the queued event that ForgeEvents owns.
+     *
+     * The kernel dispatches plain data objects. ForgeEvents maps the ones it
+     * knows to its own #[Event] classes, so the queue keeps exactly one job
+     * and the queue row names a ForgeEvents class.
+     */
+    private function toQueuedEvent(object $event): object
+    {
+        if ($event instanceof CacheRefreshRequested) {
+            return new CacheRefreshEvent(
+                instanceClass: $event->instanceClass,
+                method: $event->method,
+                args: $event->args,
+                key: $event->key,
+                driver: $event->driver,
+                ttl: $event->ttl,
+                tags: $event->tags,
+            );
+        }
+
+        return $event;
     }
 
     /**
@@ -109,35 +162,39 @@ final class EventDispatcher implements EventDispatcherInterface
     }
 
     /**
-     * Merge metadata onto a queue job's row. The metadata column is JSON.
+     * Merge metadata onto a queue job's row. Only the worker that holds the
+     * lease may write, so a stale worker cannot overwrite a live job.
      */
     public function writeJobMetadata(int $jobId, array $metadata): void
     {
-        $current = $this->queryBuilder
-            ->reset()
-            ->setTable('queue_jobs')
-            ->where('id', '=', $jobId)
-            ->first();
+        if (!$this->queue->updateMetadata($jobId, $metadata)) {
+            $this->warning("Lease lost for job {$jobId}; metadata was not written.");
+        }
+    }
 
-        if ($current === null) {
-            return;
+    /**
+     * Give the job this process still holds back to the queue, for example
+     * after a dropped connection. The release is fenced: a job another worker
+     * has taken is left alone. Returns the released id, or null when nothing
+     * was held or the lease was already lost.
+     */
+    public function releaseCurrentJob(): ?int
+    {
+        $jobId = $this->currentJobId;
+
+        if ($jobId === null) {
+            return null;
         }
 
-        $existing = $current['metadata'] ?? null;
-        if (is_string($existing)) {
-            $existing = json_decode($existing, true);
-        }
-        if (!is_array($existing)) {
-            $existing = [];
+        $this->currentJobId = null;
+
+        if (!$this->queue->release($jobId)) {
+            $this->warning("Lease lost for job {$jobId}; it was not released.");
+
+            return null;
         }
 
-        $merged = array_replace_recursive($existing, $metadata);
-
-        $this->queryBuilder
-            ->reset()
-            ->setTable('queue_jobs')
-            ->where('id', '=', $jobId)
-            ->update(['metadata' => json_encode($merged, JSON_UNESCAPED_SLASHES)]);
+        return $jobId;
     }
 
     /**
@@ -146,7 +203,71 @@ final class EventDispatcher implements EventDispatcherInterface
      */
     public function failJob(int $jobId): void
     {
-        $this->markJobAsFailed($jobId);
+        $this->jobFailed = true;
+        $this->queue->fail($jobId);
+    }
+
+    /**
+     * Renew the running job's lease on a timer. Without this a job that runs
+     * longer than lease_seconds looks dead and a second worker can claim it.
+     */
+    private function armLeaseRenewal(?int $jobId): void
+    {
+        $this->disarmLeaseRenewal();
+
+        if ($jobId === null || !function_exists('pcntl_alarm') || !function_exists('pcntl_signal')) {
+            return;
+        }
+
+        $seconds = (int) $this->config->get(
+            'forge_events.renew_every_seconds',
+            self::DEFAULT_RENEW_EVERY_SECONDS
+        );
+
+        if ($seconds < 1) {
+            return;
+        }
+
+        $this->alarmHandler = pcntl_signal_get_handler(SIGALRM);
+
+        // A handler only runs inside a long listener with async signals on.
+        // Remember the old mode so one job does not change the whole process.
+        $this->previousAsyncSignals = pcntl_async_signals();
+        pcntl_async_signals(true);
+        pcntl_signal(SIGALRM, function (): void {
+            $this->renewLease();
+        });
+        pcntl_alarm($seconds);
+    }
+
+    private function disarmLeaseRenewal(): void
+    {
+        if (!function_exists('pcntl_alarm')) {
+            return;
+        }
+
+        pcntl_alarm(0);
+
+        if ($this->alarmHandler !== null) {
+            pcntl_signal(SIGALRM, $this->alarmHandler);
+            $this->alarmHandler = null;
+        }
+
+        if ($this->previousAsyncSignals !== null) {
+            pcntl_async_signals($this->previousAsyncSignals);
+            $this->previousAsyncSignals = null;
+        }
+    }
+
+    private function renewLease(): void
+    {
+        if ($this->currentJobId === null) {
+            return;
+        }
+
+        if (!$this->queue->renewLease($this->currentJobId)) {
+            $this->warning("Lease lost for job {$this->currentJobId}; it may run twice.");
+        }
     }
 
     private function eventMetadata(object $event): object
@@ -165,7 +286,14 @@ final class EventDispatcher implements EventDispatcherInterface
     {
         $eventReflection = new ReflectionClass($event);
 
-        $this->queue->push($this->serializeEvent($event, $eventReflection, $eventMetadata), $eventMetadata->priority->value, $delayMilliseconds, $eventMetadata->maxRetries, $eventMetadata->queue);
+        $this->queue->push(
+            $this->serializeEvent($event, $eventReflection, $eventMetadata),
+            $eventMetadata->priority->value,
+            $delayMilliseconds,
+            $eventMetadata->maxRetries,
+            $eventMetadata->queue,
+            $eventReflection->getName(),
+        );
     }
 
     public function getNextJobDelay(string $queue = 'default'): ?float
@@ -184,15 +312,17 @@ final class EventDispatcher implements EventDispatcherInterface
                 'event' => $event,
                 'class' => $eventReflection->getName(),
                 'metadata' => $eventMetadata,
-                'attempts' => 0
+                'payload_version' => self::PAYLOAD_VERSION,
+                'attempts' => 0,
             ]);
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // If direct serialization fails, try to extract serializable data
             return serialize([
                 'event' => $this->extractSerializableData($event),
                 'class' => $eventReflection->getName(),
                 'metadata' => $eventMetadata,
-                'attempts' => 0
+                'payload_version' => self::PAYLOAD_VERSION,
+                'attempts' => 0,
             ]);
         }
     }
@@ -285,34 +415,89 @@ final class EventDispatcher implements EventDispatcherInterface
         return '[Unknown]';
     }
 
-    public function processNextEvent(string $queue = 'default'): string
+    /**
+     * Claim and handle one job.
+     *
+     * @return string|null The job id as a string, or null when no job was claimed.
+     */
+    public function processNextEvent(string $queue = 'default'): ?string
     {
         $job = $this->queue->pop($queue);
-        if (!$job) {
-            return '';
+
+        if ($job === null) {
+            return null;
         }
 
-        $payload = unserialize($job['payload']);
+        $jobId = isset($job['id']) && $job['id'] !== null ? (int) $job['id'] : null;
+        $attempts = (int) ($job['attempts'] ?? 0);
+        $rawPayload = $job['payload'] ?? null;
 
-        $jobId = $job['id'] ?? null;
-        $this->handleEvent($payload, $jobId);
-        return (string) $jobId;
+        if (!is_string($rawPayload) || $rawPayload === '') {
+            $this->failWithReason($jobId, 'Malformed payload: empty');
+
+            return (string) ($jobId ?? '');
+        }
+
+        $payload = @unserialize($rawPayload);
+
+        if (!is_array($payload)) {
+            $this->failWithReason($jobId, 'Malformed payload: not a serialized array');
+
+            return (string) ($jobId ?? '');
+        }
+
+        $version = (int) ($payload['payload_version'] ?? 0);
+
+        if ($version > self::PAYLOAD_VERSION) {
+            $this->failWithReason($jobId, sprintf(
+                'Unsupported payload version %d (this worker understands up to %d)',
+                $version,
+                self::PAYLOAD_VERSION,
+            ));
+
+            return (string) ($jobId ?? '');
+        }
+
+        if (!isset($payload['class']) || !is_string($payload['class']) || $payload['class'] === '') {
+            $this->failWithReason($jobId, 'Malformed payload: missing class');
+
+            return (string) ($jobId ?? '');
+        }
+
+        // The kernel autoloader throws for a missing class instead of
+        // returning false, so a renamed event must be caught here.
+        try {
+            $eventClassExists = class_exists($payload['class']);
+        } catch (Throwable) {
+            $eventClassExists = false;
+        }
+
+        if (!$eventClassExists) {
+            $this->failWithReason($jobId, 'Unknown event class: ' . $payload['class']);
+
+            return (string) ($jobId ?? '');
+        }
+
+        $this->handleEvent($payload, $jobId, $attempts);
+
+        return (string) ($jobId ?? '');
     }
 
-    private function handleEvent(array $payload, ?int $jobId): void
+    private function handleEvent(array $payload, ?int $jobId, int $attempts): void
     {
         $now = date('Y-m-d H:i:s');
         $eventClass = $payload['class'];
         $payload['jobId'] = $jobId;
         $this->currentJobId = $jobId;
+        $this->jobFailed = false;
         $this->comment("Handling event: {$eventClass}");
+        $this->armLeaseRenewal($jobId);
+        $connectionLost = false;
 
         try {
             if (!isset($this->listeners[$eventClass])) {
-                $this->warning("No listeners for event: {$eventClass}");
-                if ($jobId !== null) {
-                    $this->deleteJob($jobId);
-                }
+                $this->failWithReason($jobId, "No listeners for {$eventClass}");
+
                 return;
             }
 
@@ -321,6 +506,10 @@ final class EventDispatcher implements EventDispatcherInterface
             // Reconstruct the event object
             $event = $this->reconstructEvent($payload['event'], $eventClass);
 
+            $failure = null;
+
+            // Run every listener; the row is written once after the loop, so a
+            // crash in the middle keeps the job's retry trail intact.
             foreach ($this->listeners[$eventClass] as $handler) {
                 try {
                     if (is_array($handler) && is_string($handler[0])) {
@@ -329,31 +518,61 @@ final class EventDispatcher implements EventDispatcherInterface
                     } else {
                         call_user_func($handler, $event);
                     }
-                    if ($jobId !== null && !$this->isFailed($jobId)) {
-                        $this->deleteJob($jobId);
-                    }
                 } catch (Throwable $e) {
-                    $this->handleFailure($payload, $e, $jobId);
+                    $failure = $e;
+                    break;
                 }
             }
+
+            if ($failure !== null) {
+                // A dropped connection is not a job failure: the worker
+                // reconnects and releases the job instead of writing a retry
+                // through a dead handle.
+                if (ConnectionRecovery::isConnectionError($failure)) {
+                    throw $failure;
+                }
+
+                $this->handleFailure($payload, $failure, $jobId, $attempts);
+
+                return;
+            }
+
+            if ($jobId !== null && !$this->jobFailed && !$this->queue->delete($jobId)) {
+                $this->warning("Lease lost for job {$jobId}; the result was dropped.");
+            }
+        } catch (Throwable $e) {
+            // Keep the id when the connection dropped: the worker loop
+            // reconnects and releases the job. Clearing it here would strand
+            // the lease until the reaper picks it up.
+            $connectionLost = $jobId !== null && ConnectionRecovery::isConnectionError($e);
+
+            throw $e;
         } finally {
-            $this->currentJobId = null;
+            $this->disarmLeaseRenewal();
+
+            if (!$connectionLost) {
+                $this->currentJobId = null;
+            }
         }
     }
 
     /**
-     * Whether the job row has been explicitly failed (failed_at set) by its
-     * handler — such rows are kept as a diagnostic trail, not deleted.
+     * A corrupt row or a renamed class is a data problem, not a reason to stop
+     * the worker: keep the row as a failed job with the reason on its metadata.
      */
-    private function isFailed(int $jobId): bool
+    private function failWithReason(?int $jobId, string $reason): void
     {
-        $row = $this->queryBuilder
-            ->reset()
-            ->setTable('queue_jobs')
-            ->where('id', '=', $jobId)
-            ->first();
+        $this->warning($reason);
 
-        return $row !== null && ($row['failed_at'] ?? null) !== null;
+        if ($jobId === null) {
+            return;
+        }
+
+        if (!$this->queue->fail($jobId, ['error' => $reason])) {
+            $this->warning("Lease lost for job {$jobId}; the failure was not recorded.");
+        }
+
+        $this->jobFailed = true;
     }
 
     /**
@@ -407,78 +626,81 @@ final class EventDispatcher implements EventDispatcherInterface
         throw new \RuntimeException("Cannot reconstruct event from data of type: " . gettype($eventData));
     }
 
-    private function deleteJob(?int $jobId): void
+    private function handleFailure(array $payload, Throwable $e, ?int $jobId, int $attempts): void
     {
-        if ($jobId !== null) {
-            $this->queryBuilder->reset()->setTable('queue_jobs')->where('id', '=', $jobId)->delete();
-        }
-    }
+        $metadata = $payload['metadata'] ?? null;
+        $retries = is_object($metadata) ? (int) ($metadata->maxRetries ?? 3) : 3;
 
-    private function handleFailure(array $payload, Throwable $e, ?int $jobId): void
-    {
-        $this->error("Metadata: " . print_r($payload['metadata'], true));
-        $retries = $payload['metadata']->maxRetries ?? 3;
-        $attempts = $payload['attempts'] ?? 0;
+        $this->error("Event {$payload['class']} failed. Attempt: {$attempts}");
 
-        $this->error("Event {$payload['class']} failed. Attempt: " . ($attempts + 1));
+        // attempts counts claims, so the current run is already included.
+        if ($attempts <= $retries) {
+            // A retry replaces the row, so metadata written on the old row
+            // would be lost. Only the final failure keeps it.
+            $this->retryEvent($payload, $jobId, $metadata);
 
-        if ($jobId !== null) {
-            $this->writeJobMetadata($jobId, [
-                'error' => sprintf(
-                    '[%s] %s: %s',
-                    date('Y-m-d H:i:s'),
-                    get_class($e),
-                    $e->getMessage(),
-                ),
-            ]);
+            return;
         }
 
-        if ($attempts < $retries) {
-            $this->retryEvent($payload, $attempts);
-            if ($jobId !== null) {
-                $this->deleteJob($jobId);
+        if ($jobId !== null) {
+            // Keep the failed job row (with its metadata.error) as a
+            // diagnostic trail instead of silently deleting it.
+            $reason = sprintf(
+                '[%s] %s: %s',
+                date('Y-m-d H:i:s'),
+                get_class($e),
+                $e->getMessage(),
+            );
+
+            if (!$this->queue->fail($jobId, ['error' => $reason])) {
+                $this->warning("Lease lost for job {$jobId}; the failure was not recorded.");
             }
-        } else {
-            if ($jobId !== null) {
-                // Keep the failed job row (with its metadata.error) as a
-                // diagnostic trail instead of silently deleting it.
-                $this->markJobAsFailed($jobId);
-            }
+
+            $this->jobFailed = true;
         }
     }
 
-    private function retryEvent(array $payload, int $attempts): void
+    /**
+     * Replace the job through the queue API: attempts and priority live in the
+     * row, so nothing is re-serialised by hand and no stray keys leak into the
+     * payload.
+     */
+    private function retryEvent(array $payload, ?int $jobId, mixed $metadata): void
     {
-        $payload['attempts'] = $attempts + 1;
+        $retryDelayMs = is_object($metadata) ? max(0, (int) ($metadata->retryDelay ?? 0)) : 0;
 
-        $retryDelaySeconds = ($payload['metadata']->retryDelay ?? 0) / 100;
-        $retryProcessAfter = microtime(true) + $retryDelaySeconds;
-
-        $this->queue->push(serialize([
-            'event' => $payload['event'],
-            'class' => $payload['class'],
-            'metadata' => $payload['metadata'],
-            'processAfter' => $retryProcessAfter,
-            'attempts' => $payload['attempts'],
-            $payload['metadata']->queue
-        ]), QueuePriority::LOW->value, (int) ($retryDelaySeconds * 1000));
-
-        $this->warning("Retrying event {$payload['class']} (attempt {$payload['attempts']})");
-    }
-
-    private function markJobAsFailed(?int $jobId): void
-    {
         if ($jobId !== null) {
-            $this->queryBuilder->reset()->setTable('queue_jobs')
-                ->where('id', '=', $jobId)
-                ->update([
-                    'failed_at' => date('Y-m-d H:i:s'),
-                ]);
+            if (!$this->queue->requeue($jobId, $retryDelayMs)) {
+                $this->warning("Lease lost for job {$jobId}; the retry was dropped.");
+
+                return;
+            }
+
+            $this->warning("Retrying event {$payload['class']} in {$retryDelayMs}ms");
+
+            return;
         }
+
+        // Drivers without job rows (file, in-memory) cannot requeue; the popped
+        // job is gone, so push an equivalent one.
+        $priority = is_object($metadata) && isset($metadata->priority) && $metadata->priority instanceof QueuePriority
+            ? $metadata->priority->value
+            : QueuePriority::NORMAL->value;
+
+        $this->queue->push(
+            serialize($payload),
+            $priority,
+            $retryDelayMs,
+            is_object($metadata) ? (int) ($metadata->maxRetries ?? 1) : 1,
+            is_object($metadata) ? (string) ($metadata->queue ?? 'default') : 'default',
+            isset($payload['class']) && is_string($payload['class']) ? $payload['class'] : null,
+        );
+
+        $this->warning("Retrying event {$payload['class']} in {$retryDelayMs}ms");
     }
 
     public function release(int $jobId, ?int $delay = 0): void
     {
-        $this->queue->release($jobId, $delay);
+        $this->queue->release($jobId, $delay ?? 0);
     }
 }

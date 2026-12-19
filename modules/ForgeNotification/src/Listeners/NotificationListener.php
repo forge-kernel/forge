@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\ForgeNotification\Listeners;
 
 use Forge\Core\DI\Attributes\Injectable;
-use Modules\ForgeEvents\Attributes\EventListener;
+use Capability\ForgeEvents\Attributes\EventListener;
 use Modules\ForgeNotification\Channels\EmailChannel;
 use Modules\ForgeNotification\Channels\PushChannel;
 use Modules\ForgeNotification\Channels\SmsChannel;

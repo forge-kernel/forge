@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\ForgeHub\Controllers\Traits;
 
-use Modules\ForgeEvents\Services\QueueHubService;
+use Capability\ForgeEvents\Services\QueueHubService;
 use Modules\ForgeWire\Attributes\Action;
 
 trait QueueBulkActions

@@ -10,6 +10,7 @@ enum ColumnType: string
     case STRING = 'STRING';
     case TEXT = 'TEXT';
     case INTEGER = 'INTEGER';
+    case BIGINT = 'BIGINT';
     case BOOLEAN = 'BOOLEAN';
     case FLOAT = 'FLOAT';
     case DECIMAL = 'DECIMAL';
@@ -38,7 +39,7 @@ enum ColumnType: string
     public function defaultValue(): mixed
     {
         return match ($this) {
-            self::INTEGER => 0,
+            self::INTEGER, self::BIGINT => 0,
             self::STRING => '',
             self::BOOLEAN => false,
             self::FLOAT => 0.0,

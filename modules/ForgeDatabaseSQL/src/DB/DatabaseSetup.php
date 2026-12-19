@@ -52,7 +52,10 @@ final class DatabaseSetup
                 host: $env->get("DB_HOST", '127.0.0.1'),
                 username: $env->get("DB_USER", 'root'),
                 password: $env->get("DB_PASS", 'root'),
-                port: (int) $env->get("DB_PORT", 3306)
+                port: (int) $env->get("DB_PORT", 3306),
+                persistent: filter_var($env->get("DB_PERSISTENT", "true"), FILTER_VALIDATE_BOOLEAN),
+                sslmode: $env->get("DB_SSLMODE"),
+                sslrootcert: $env->get("DB_SSLROOTCERT"),
             );
         });
 

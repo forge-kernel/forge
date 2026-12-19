@@ -61,4 +61,14 @@ final class LazyTenantConnection extends Connection
     {
         return $this->real->getDriver();
     }
+
+    /**
+     * Drop the tenant connection so the factory builds a fresh one on the next
+     * access. The parent constructor is not called here, so the parent's
+     * reconnect() cannot be used.
+     */
+    public function reconnect(): void
+    {
+        $this->real = null;
+    }
 }

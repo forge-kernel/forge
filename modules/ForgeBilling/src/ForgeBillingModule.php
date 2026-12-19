@@ -142,7 +142,7 @@ final class ForgeBillingModule
         $container = Container::getInstance();
 
         try {
-            $dispatcher = $container->get(\Modules\ForgeEvents\Services\EventDispatcher::class);
+            $dispatcher = $container->get(\Capability\ForgeEvents\Services\EventDispatcher::class);
         } catch (\Throwable $e) {
             return;
         }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\ForgeHub\Services;
 
 use Forge\CLI\Application;
-use Forge\CLI\Attributes\Arg;
+use Forge\CLI\ArgumentBinder;
 use Forge\Core\Bootstrap\AppCommandSetup;
 use Forge\Core\DI\Container;
 use ReflectionClass;
@@ -167,23 +167,9 @@ final class CommandService
             }
 
             $commandClass = $allCommands[$commandName][0];
-            $reflection = new ReflectionClass($commandClass);
 
-            $arguments = [];
-            foreach ($reflection->getProperties() as $property) {
-                $argAttributes = $property->getAttributes(Arg::class);
-                if (empty($argAttributes)) {
-                    continue;
-                }
-
-                $arg = $argAttributes[0]->newInstance();
-                $arguments[] = [
-                    'name' => $arg->name,
-                    'description' => $arg->description,
-                    'required' => $arg->required,
-                    'default' => $arg->default,
-                ];
-            }
+            // Same `#[Arg]` reader as the CLI: the kernel binder.
+            $arguments = ArgumentBinder::definitions($commandClass);
 
             // Cache the arguments
             $this->cacheService->setCachedArguments(
@@ -210,18 +196,15 @@ final class CommandService
         }
 
         $errors = [];
-        $argString = isset($commandParts[1]) ? $commandParts[1] : '';
-        $providedArgs = [];
+        $tokens = $arguments;
 
-        if (!empty($argString)) {
-            preg_match_all('/--([^=]+)=([^\s]+)/', $argString, $matches, PREG_SET_ORDER);
-            foreach ($matches as $match) {
-                $providedArgs[$match[1]] = $match[2];
-            }
+        if (empty($tokens) && isset($commandParts[1])) {
+            $tokens = preg_split('/\s+/', trim($commandParts[1])) ?: [];
         }
 
+        // Same flag reader as the CLI: `--name=value` and `--name value`.
         foreach ($requiredArgs as $arg) {
-            if ($arg['required'] && !isset($providedArgs[$arg['name']])) {
+            if ($arg['required'] && ArgumentBinder::extract($arg['name'], $tokens) === null) {
                 $errors[] = "Required argument --{$arg['name']} is missing";
             }
         }

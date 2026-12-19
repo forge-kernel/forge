@@ -38,6 +38,7 @@ class SqliteFormatter implements FormatterInterface
             'STRING' => 'TEXT',
             'TEXT' => 'TEXT',
             'INTEGER' => 'INTEGER',
+            'BIGINT' => 'INTEGER',
             'BOOLEAN' => 'INTEGER',
             'FLOAT' => 'REAL',
             'DECIMAL' => $this->formatDecimal($attributes),

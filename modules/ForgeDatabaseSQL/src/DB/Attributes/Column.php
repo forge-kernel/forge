@@ -33,7 +33,9 @@ final class Column
         if ($this->type === 'UUID' && $this->autoIncrement || $this->type === ColumnType::UUID && $this->autoIncrement) {
             throw new InvalidArgumentException("UUID columns cannont be auto-incremented");
         }
-        if ($this->default === self::NOT_SET && $this->type instanceof ColumnType) {
+        // MySQL rejects DEFAULT on an AUTO_INCREMENT column, and an id that the
+        // database generates needs no default.
+        if ($this->default === self::NOT_SET && $this->type instanceof ColumnType && !$this->autoIncrement) {
             $this->default = $this->type->defaultValue();
         }
         if ($this->default === self::NOT_SET) {
