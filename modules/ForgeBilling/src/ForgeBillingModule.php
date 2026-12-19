@@ -48,7 +48,7 @@ use Modules\ForgeRouter\ForgeRouterModule;
 ])]
 #[Module(
     name: 'ForgeBilling',
-    version: '0.2.11',
+    version: '0.2.12',
     description: 'Billing portal with plans, invoices, and payment provider support',
     order: 5,
     author: 'Forge Team',
