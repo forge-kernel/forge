@@ -4,27 +4,28 @@ declare(strict_types=1);
 
 namespace Capability\ForgeEvents;
 
-use Forge\Core\Config\Config;
-use Forge\Core\Module\Attributes\ConfigDefaults;
-use Forge\Core\Module\Attributes\Requires;
 use Capability\ForgeEvents\Attributes\EventListener;
+use Capability\ForgeEvents\Contracts\QueueInterface;
 use Capability\ForgeEvents\Services\EventDispatcher;
+use Forge\Core\Config\Config;
 use Forge\Core\DI\Container;
+use Forge\Core\Helpers\ModuleHelper;
 use Forge\Core\Module\Attributes\Compatibility;
+use Forge\Core\Module\Attributes\ConfigDefaults;
 use Forge\Core\Module\Attributes\Module;
 use Forge\Core\Module\Attributes\Repository;
-use Forge\Core\Helpers\ModuleHelper;
+use Forge\Core\Module\Attributes\Requires;
+use Forge\Core\Module\Traits\RegistersCommands;
 use Forge\Core\Structure\StructureResolver;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReflectionClass;
 use ReflectionException;
-use Forge\Core\Module\Traits\RegistersCommands;
 use ReflectionMethod;
 
 #[Module(
     name: "ForgeEvents",
-    version: "1.4.18",
+    version: "1.7.0",
     description: "An Event Queue system by forge",
     order: 99,
     author: 'Forge Team',
@@ -56,6 +57,8 @@ final class ForgeEventsModule
         if ($eventDispatcher) {
             $container->setInstance(EventDispatcher::class, $eventDispatcher);
             $container->setInstance(\Forge\Core\Contracts\EventDispatcherInterface::class, $eventDispatcher);
+            // The hub and dispatcher must share the configured driver.
+            $container->setInstance(QueueInterface::class, $eventDispatcher->queue());
         }
 
         if (!$eventDispatcher) {
@@ -101,7 +104,9 @@ final class ForgeEventsModule
                             if (is_dir($fullPath)) {
                                 $this->scanDirectory(
                                     $fullPath,
-                                    $structureResolver->getModuleNamespace($moduleName, $type, $modulePath),
+                                    // The namespace follows the root: modules are
+                                    // Modules\..., capabilities/ is Capability\...
+                                    $structureResolver->getModuleNamespace($moduleName, $type, $modulePath, $modulesRoot),
                                     $eventDispatcher,
                                     $container
                                 );
@@ -119,6 +124,8 @@ final class ForgeEventsModule
     {
         return [
             \Capability\ForgeEvents\Commands\QueueWorkCommand::class,
+            \Capability\ForgeEvents\Commands\QueueReapCommand::class,
+            \Capability\ForgeEvents\Commands\QueueStatusCommand::class,
         ];
     }
 
@@ -168,5 +175,9 @@ final class ForgeEventsModule
         $config->set('forge_events.queue_driver', env('QUEUE_DRIVER', 'database'));
         $config->set('forge_events.queue_list', env('QUEUE_LIST', ['default', 'cron', 'pipelines']));
         $config->set('forge_events.scheduled_events', env('FORGE_EVENTS_SCHEDULED', []));
+        $config->set('forge_events.lease_seconds', (int) env('QUEUE_LEASE_SECONDS', 300));
+        $config->set('forge_events.renew_every_seconds', (int) env('QUEUE_RENEW_EVERY_SECONDS', 100));
+        $config->set('forge_events.reap_interval_seconds', (int) env('QUEUE_REAP_INTERVAL_SECONDS', 30));
+        $config->set('forge_events.heartbeat_seconds', (int) env('QUEUE_HEARTBEAT_SECONDS', 10));
     }
 }
