@@ -30,7 +30,7 @@ use Throwable;
 #[Module(name: "ForgeRouter",
     description: "Forge Router and Http",
     author: "Forge Team",
-    version: '1.0.40',
+    version: '1.0.41',
     type: "core",
     license: "MIT",
     tags: ["router", "http"],
