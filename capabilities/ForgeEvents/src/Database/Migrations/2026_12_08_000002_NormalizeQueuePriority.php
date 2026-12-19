@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\ForgeDatabaseSQL\DB\Attributes\GroupMigration;
-use Modules\ForgeDatabaseSQL\DB\Migrations\Migration;
+use Capability\ForgeDatabaseSQL\DB\Attributes\GroupMigration;
+use Capability\ForgeDatabaseSQL\DB\Migrations\Migration;
 
 /**
  * QueuePriority used to be HIGH=3, NORMAL=2, LOW=1 while jobs were claimed with

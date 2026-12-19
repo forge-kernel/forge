@@ -6,7 +6,7 @@ namespace Capability\ForgeEvents\Services;
 
 use Capability\ForgeEvents\Contracts\QueueInterface;
 use Capability\ForgeEvents\Enums\QueuePriority;
-use Modules\ForgeSqlOrm\ORM\Paginator;
+use Capability\ForgeSqlOrm\ORM\Paginator;
 use Forge\Core\Contracts\Database\QueryBuilderInterface;
 use Forge\Core\Helpers\Url;
 

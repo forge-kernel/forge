@@ -7,8 +7,8 @@ use Modules\ForgeAppAuth\Dto\CreateUserData;
 use Modules\ForgeAppAuth\Models\User;
 use Modules\ForgeAuth\Contracts\AuthUserInterface;
 use Modules\ForgeAuth\Contracts\UserProviderInterface;
-use Modules\ForgeSqlOrm\ORM\Paginator;
-use Modules\ForgeSqlOrm\ORM\RecordRepository;
+use Capability\ForgeSqlOrm\ORM\Paginator;
+use Capability\ForgeSqlOrm\ORM\RecordRepository;
 use Forge\Core\Cache\Attributes\NoCache;
 
 #[NoCache]

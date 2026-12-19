@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\ForgeDatabaseSQL\DB\Attributes\GroupMigration;
-use Modules\ForgeDatabaseSQL\DB\Enums\ColumnType;
-use Modules\ForgeDatabaseSQL\DB\Migrations\Migration;
+use Capability\ForgeDatabaseSQL\DB\Attributes\GroupMigration;
+use Capability\ForgeDatabaseSQL\DB\Enums\ColumnType;
+use Capability\ForgeDatabaseSQL\DB\Migrations\Migration;
 
 /**
  * Older databases were created before `queue_jobs.metadata` existed, but the

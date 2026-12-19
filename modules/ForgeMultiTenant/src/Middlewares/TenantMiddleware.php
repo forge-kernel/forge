@@ -8,7 +8,7 @@ use Modules\ForgeMultiTenant\Services\TenantConnectionFactory;
 use Modules\ForgeMultiTenant\Services\TenantQueryRewriter;
 use Modules\ForgeMultiTenant\Services\TenantSessionProxy;
 use Modules\ForgeMultiTenant\Services\TenantCacheProxy;
-use Modules\ForgeSqlOrm\ORM\QueryBuilder;
+use Capability\ForgeSqlOrm\ORM\QueryBuilder;
 use Forge\Core\Contracts\Database\DatabaseConnectionInterface;
 use Forge\Core\Contracts\Database\QueryBuilderInterface;
 use Forge\Core\DI\Container;

@@ -1,5 +1,12 @@
 # ForgeEvents changelog
 
+## 1.7.1
+
+- Imports in migrations and services now point to `Capability\ForgeDatabaseSQL`
+  and `Capability\ForgeSqlOrm`.
+- `WarmCronMiddleware` imports `Modules\ForgeRouter\Http\Middleware`,
+  `Request` and `Response` again, so the app tests boot.
+
 ## 1.7.0
 
 ### 1. The queue takes its time from the database

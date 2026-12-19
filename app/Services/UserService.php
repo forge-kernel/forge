@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use Modules\AppAuth\Models\User;
-use Modules\ForgeSqlOrm\ORM\Model;
+use Capability\ForgeSqlOrm\ORM\Model;
 use Forge\Core\Cache\Attributes\Cache;
 use Forge\Traits\CacheLifecycleHooks;
 

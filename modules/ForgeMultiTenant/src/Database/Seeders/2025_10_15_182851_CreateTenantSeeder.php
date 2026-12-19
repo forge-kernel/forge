@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\ForgeMultiTenant\Database\Seeders;
 
-use Modules\ForgeDatabaseSQL\DB\Seeders\Attributes\AutoRollback;
-use Modules\ForgeDatabaseSQL\DB\Seeders\Attributes\SeederInfo;
-use Modules\ForgeDatabaseSQL\DB\Seeders\Attributes\Seedable;
-use Modules\ForgeDatabaseSQL\DB\Seeders\Seeder;
+use Capability\ForgeDatabaseSQL\DB\Seeders\Attributes\AutoRollback;
+use Capability\ForgeDatabaseSQL\DB\Seeders\Attributes\SeederInfo;
+use Capability\ForgeDatabaseSQL\DB\Seeders\Attributes\Seedable;
+use Capability\ForgeDatabaseSQL\DB\Seeders\Seeder;
 
 
 #[Seedable]

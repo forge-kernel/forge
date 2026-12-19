@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Modules\ForgeDatabaseSQL\DB\Attributes\Column;
-use Modules\ForgeDatabaseSQL\DB\Attributes\GroupMigration;
-use Modules\ForgeDatabaseSQL\DB\Attributes\Index;
-use Modules\ForgeDatabaseSQL\DB\Attributes\Table;
-use Modules\ForgeDatabaseSQL\DB\Enums\ColumnType;
-use Modules\ForgeDatabaseSQL\DB\Migrations\Migration;
+use Capability\ForgeDatabaseSQL\DB\Attributes\Column;
+use Capability\ForgeDatabaseSQL\DB\Attributes\GroupMigration;
+use Capability\ForgeDatabaseSQL\DB\Attributes\Index;
+use Capability\ForgeDatabaseSQL\DB\Attributes\Table;
+use Capability\ForgeDatabaseSQL\DB\Enums\ColumnType;
+use Capability\ForgeDatabaseSQL\DB\Migrations\Migration;
 
 /**
  * Who is running right now.

@@ -14,7 +14,7 @@ use Modules\ForgeRouter\Http\Middleware;
 use Modules\ForgeRouter\Http\Request;
 use Modules\ForgeRouter\Http\Response;
 use Modules\ForgeRouter\Traits\ResponseHelper;
-use Modules\ForgeSqlOrm\ORM\QueryBuilder;
+use Capability\ForgeSqlOrm\ORM\QueryBuilder;
 
 class TenantAwareRateLimitMiddleware extends Middleware
 {

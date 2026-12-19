@@ -7,14 +7,14 @@ namespace Modules\AppAuth\Models;
 use Modules\AppAuth\Dto\UserMetadataDto;
 use Modules\ForgeAuth\Contracts\AuthUserInterface;
 use Modules\ForgeAuth\Traits\HasRoles;
-use Modules\ForgeSqlOrm\ORM\CanLoadRelations;
-use Modules\ForgeSqlOrm\ORM\Values\Cast;
-use Modules\ForgeSqlOrm\ORM\Values\Relate;
-use Modules\ForgeSqlOrm\ORM\Values\Relation;
-use Modules\ForgeSqlOrm\ORM\Values\RelationKind;
-use Modules\ForgeSqlOrm\Traits\{HasTimeStamps};
-use Modules\ForgeSqlOrm\ORM\Attributes\{Table, Column, ProtectedFields};
-use Modules\ForgeSqlOrm\ORM\Model;
+use Capability\ForgeSqlOrm\ORM\CanLoadRelations;
+use Capability\ForgeSqlOrm\ORM\Values\Cast;
+use Capability\ForgeSqlOrm\ORM\Values\Relate;
+use Capability\ForgeSqlOrm\ORM\Values\Relation;
+use Capability\ForgeSqlOrm\ORM\Values\RelationKind;
+use Capability\ForgeSqlOrm\Traits\{HasTimeStamps};
+use Capability\ForgeSqlOrm\ORM\Attributes\{Table, Column, ProtectedFields};
+use Capability\ForgeSqlOrm\ORM\Model;
 
 #[Table("users")]
 #[ProtectedFields(["password"])]

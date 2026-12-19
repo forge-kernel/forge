@@ -6,9 +6,9 @@ namespace Capability\ForgeEvents\Tests;
 
 use Capability\ForgeEvents\Enums\QueuePriority;
 use Capability\ForgeEvents\Queues\DatabaseQueue;
-use Modules\ForgeDatabaseSQL\DB\Schema\MySqlFormatter;
-use Modules\ForgeDatabaseSQL\DB\Schema\PostgreSqlFormatter;
-use Modules\ForgeDatabaseSQL\DB\Schema\SqliteFormatter;
+use Capability\ForgeDatabaseSQL\DB\Schema\MySqlFormatter;
+use Capability\ForgeDatabaseSQL\DB\Schema\PostgreSqlFormatter;
+use Capability\ForgeDatabaseSQL\DB\Schema\SqliteFormatter;
 use Modules\ForgeTesting\Attributes\AfterEach;
 use Modules\ForgeTesting\Attributes\BeforeEach;
 use Modules\ForgeTesting\Attributes\Group;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Modules\ForgeMultiTenant;
 
 
-use Modules\ForgeDatabaseSQL\DB\Connection;
+use Capability\ForgeDatabaseSQL\DB\Connection;
 use PDO;
 
 final class LazyTenantConnection extends Connection

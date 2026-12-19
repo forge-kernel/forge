@@ -16,7 +16,7 @@ use Modules\ForgeTesting\Attributes\AfterEach;
 use Modules\ForgeTesting\Attributes\BeforeEach;
 use Modules\ForgeTesting\Attributes\Group;
 use Modules\ForgeTesting\Attributes\Test;
-use Modules\ForgeSqlOrm\ORM\QueryBuilder;
+use Capability\ForgeSqlOrm\ORM\QueryBuilder;
 use Modules\ForgeTesting\TestCase;
 use PDO;
 use PDOStatement;

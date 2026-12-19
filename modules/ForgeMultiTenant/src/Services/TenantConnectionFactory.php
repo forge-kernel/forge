@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace Modules\ForgeMultiTenant\Services;
 
-use Modules\ForgeDatabaseSQL\DB\Connection;
-use Modules\ForgeDatabaseSQL\DB\DatabaseConfig;
+use Capability\ForgeDatabaseSQL\DB\Connection;
+use Capability\ForgeDatabaseSQL\DB\DatabaseConfig;
 use Modules\ForgeMultiTenant\DTO\Tenant;
 use Modules\ForgeMultiTenant\Enums\Strategy;
 use Forge\Core\Contracts\Database\DatabaseConfigInterface;

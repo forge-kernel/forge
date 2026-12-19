@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\ForgeAuth\Contracts;
 
-use Modules\ForgeSqlOrm\ORM\Paginator;
+use Capability\ForgeSqlOrm\ORM\Paginator;
 
 interface UserProviderInterface
 {

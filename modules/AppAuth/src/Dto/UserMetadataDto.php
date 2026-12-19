@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\AppAuth\Dto;
 
-use Modules\ForgeSqlOrm\Dto\BaseDto;
+use Capability\ForgeSqlOrm\Dto\BaseDto;
 
 final class UserMetadataDto extends BaseDto
 {

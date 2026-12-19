@@ -11,7 +11,7 @@ use Forge\CLI\Attributes\Arg;
 use Forge\CLI\Attributes\Cli;
 use Forge\CLI\Command;
 use Forge\CLI\Traits\OutputHelper;
-use Modules\ForgeDatabaseSQL\DB\Seeders\SeederManager;
+use Capability\ForgeDatabaseSQL\DB\Seeders\SeederManager;
 
 #[CoreCommand]
 #[Cli(

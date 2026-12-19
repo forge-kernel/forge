@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Capability\ForgeEvents\Http\Middleware;
 
 use Capability\ForgeEvents\Injectable\Managers\MaintenanceManager;
-use Capability\ForgeRouter\Http\Middleware;
-use Capability\ForgeRouter\Http\Request;
-use Capability\ForgeRouter\Http\Response;
+use Modules\ForgeRouter\Http\Middleware;
+use Modules\ForgeRouter\Http\Request;
+use Modules\ForgeRouter\Http\Response;
 use Forge\Core\Config\Config;
 
 /**

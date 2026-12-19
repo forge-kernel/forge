@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Examples;
 
 use Modules\ForgeMultiTenant\Attributes\TenantScope;
-use Modules\ForgeSqlOrm\ORM\QueryBuilder;
+use Capability\ForgeSqlOrm\ORM\QueryBuilder;
 use Forge\Core\Contracts\Database\DatabaseConnectionInterface;
 use Modules\ForgeRouter\Http\Attributes\UseMiddleware;
 use Modules\ForgeRouter\Http\Response;

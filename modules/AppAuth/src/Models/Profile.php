@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\AppAuth\Models;
 
-use Modules\ForgeSqlOrm\ORM\Attributes\Column;
-use Modules\ForgeSqlOrm\ORM\Attributes\Table;
-use Modules\ForgeSqlOrm\ORM\Model;
-use Modules\ForgeSqlOrm\ORM\Values\Cast;
-use Modules\ForgeSqlOrm\Traits\{HasMetaData, HasTimeStamps};
+use Capability\ForgeSqlOrm\ORM\Attributes\Column;
+use Capability\ForgeSqlOrm\ORM\Attributes\Table;
+use Capability\ForgeSqlOrm\ORM\Model;
+use Capability\ForgeSqlOrm\ORM\Values\Cast;
+use Capability\ForgeSqlOrm\Traits\{HasMetaData, HasTimeStamps};
 
 #[Table("profiles")]
 class Profile extends Model

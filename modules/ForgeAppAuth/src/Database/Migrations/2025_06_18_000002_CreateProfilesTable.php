@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-use Modules\ForgeDatabaseSQL\DB\Attributes\Column;
-use Modules\ForgeDatabaseSQL\DB\Attributes\Index;
-use Modules\ForgeDatabaseSQL\DB\Attributes\Table;
-use Modules\ForgeDatabaseSQL\DB\Enums\ColumnType;
-use Modules\ForgeDatabaseSQL\DB\Migrations\Migration;
+use Capability\ForgeDatabaseSQL\DB\Attributes\Column;
+use Capability\ForgeDatabaseSQL\DB\Attributes\Index;
+use Capability\ForgeDatabaseSQL\DB\Attributes\Table;
+use Capability\ForgeDatabaseSQL\DB\Enums\ColumnType;
+use Capability\ForgeDatabaseSQL\DB\Migrations\Migration;
 
 #[Table(name: "profiles")]
 #[Index(columns: ["user_id"], name: "idx_profiles_user_id")]

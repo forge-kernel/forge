@@ -17,7 +17,7 @@ use Modules\ForgeRouter\Http\Request;
 use Modules\ForgeRouter\Http\Response;
 use Modules\ForgeRouter\Services\ErrorPageRenderer;
 use Modules\ForgeRouter\Traits\ResponseHelper;
-use Modules\ForgeSqlOrm\ORM\QueryBuilder;
+use Capability\ForgeSqlOrm\ORM\QueryBuilder;
 use Throwable;
 
 class TenantAwareCircuitBreakerMiddleware extends Middleware

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\ForgeDatabaseSQL\DB\Attributes\GroupMigration;
-use Modules\ForgeDatabaseSQL\DB\Migrations\Migration;
+use Capability\ForgeDatabaseSQL\DB\Attributes\GroupMigration;
+use Capability\ForgeDatabaseSQL\DB\Migrations\Migration;
 
 #[GroupMigration(name: 'forgehub')]
 class CreateObservabilityTracesTable extends Migration

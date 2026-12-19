@@ -15,7 +15,7 @@ use Forge\CLI\Command;
 use Forge\CLI\Traits\Wizard;
 use Forge\Core\Services\TemplateGenerator;
 use Modules\ForgeLogger\Services\ForgeLoggerService;
-use Modules\ForgeDatabaseSQL\DB\Migrator;
+use Capability\ForgeDatabaseSQL\DB\Migrator;
 use Throwable;
 
 #[
