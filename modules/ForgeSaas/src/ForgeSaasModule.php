@@ -18,7 +18,7 @@ use Forge\Core\Module\Attributes\Repository;
 use Forge\Core\Module\Attributes\Structure;
 use Forge\Core\Module\Traits\IncludesFiles;
 use Forge\Core\Module\Traits\RegistersCommands;
-use Modules\ForgeRouter\ForgeRouterModule;
+use Capability\ForgeRouter\ForgeRouterModule;
 
 #[Structure(structure: [
     'services' => 'src/Services',
@@ -30,7 +30,7 @@ use Modules\ForgeRouter\ForgeRouterModule;
 ])]
 #[Module(
     name: 'ForgeSaas',
-    version: '0.1.11',
+    version: '0.1.12',
     description: 'SaaS plans, subscriptions, and feature gating for Forge Kernel',
     order: 4,
     author: 'Forge Team',
