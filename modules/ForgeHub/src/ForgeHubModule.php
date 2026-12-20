@@ -20,7 +20,7 @@ use Forge\Core\Security\PermissionsEnum;
 
 #[Module(
     name: 'ForgeHub',
-    version: '2.5.15',
+    version: '2.5.16',
     description: 'Administration Hub for Forge Framework',
     order: 6,
     author: 'Forge Team',
