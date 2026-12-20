@@ -12,15 +12,15 @@ use Forge\Core\Module\Attributes\Repository;
 use Forge\Core\Module\Attributes\Requires;
 use Forge\Core\DI\Container;
 use Forge\Traits\InjectsAssets;
-use Modules\ForgeRouter\Events\RouterHookAttribute;
-use Modules\ForgeRouter\Events\RouterHookName;
-use Modules\ForgeRouter\Http\Request;
-use Modules\ForgeRouter\Http\Response;
-use Modules\ForgeRouter\ForgeRouterModule;
+use Capability\ForgeRouter\Events\RouterHookAttribute;
+use Capability\ForgeRouter\Events\RouterHookName;
+use Capability\ForgeRouter\Http\Request;
+use Capability\ForgeRouter\Http\Response;
+use Capability\ForgeRouter\ForgeRouterModule;
 
 #[Module(
     name: 'ForgeHtmx',
-    version: '1.0.4',
+    version: '1.0.5',
     description: 'HTMX integration for Forge router',
     order: 80,
     author: 'Forge Team',
