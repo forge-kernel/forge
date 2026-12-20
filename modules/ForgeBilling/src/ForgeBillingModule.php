@@ -29,7 +29,7 @@ use Forge\Core\Module\Attributes\Structure;
 use Forge\Core\Module\LifecycleHookName;
 use Forge\Core\Module\Traits\IncludesFiles;
 use Forge\Core\Module\Traits\RegistersCommands;
-use Modules\ForgeRouter\ForgeRouterModule;
+use Capability\ForgeRouter\ForgeRouterModule;
 
 #[Structure(structure: [
     'controllers' => 'src/Controllers',
@@ -48,7 +48,7 @@ use Modules\ForgeRouter\ForgeRouterModule;
 ])]
 #[Module(
     name: 'ForgeBilling',
-    version: '0.2.12',
+    version: '0.2.13',
     description: 'Billing portal with plans, invoices, and payment provider support',
     order: 5,
     author: 'Forge Team',
