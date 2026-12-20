@@ -11,14 +11,14 @@ use Forge\Core\Module\Attributes\PostUninstall;
 use Forge\Core\Module\Attributes\Repository;
 use Forge\Core\Module\Attributes\Requires;
 use Forge\Traits\InjectsAssets;
-use Modules\ForgeRouter\Events\RouterHookAttribute;
-use Modules\ForgeRouter\Events\RouterHookName;
-use Modules\ForgeRouter\Http\Request;
-use Modules\ForgeRouter\Http\Response;
+use Capability\ForgeRouter\Events\RouterHookAttribute;
+use Capability\ForgeRouter\Events\RouterHookName;
+use Capability\ForgeRouter\Http\Request;
+use Capability\ForgeRouter\Http\Response;
 
 #[Module(
     name: 'ForgeSprinkle',
-    version: '0.1.1',
+    version: '0.1.2',
     description: 'Tiny HTML attribute enhancements — sprinkle optional UX onto elements without breaking native behavior',
     order: 90,
     author: 'Forge Team',
