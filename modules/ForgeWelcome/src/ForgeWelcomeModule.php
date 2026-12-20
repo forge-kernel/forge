@@ -18,7 +18,7 @@ use Forge\CLI\Traits\OutputHelper;
 
 #[Module(
     name: 'ForgeWelcome',
-    version: '1.2.8',
+    version: '1.2.9',
     description: 'A playground by forge',
     order: 99,
     author: 'Forge Team',
