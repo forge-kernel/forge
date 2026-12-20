@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Capability\ForgeEvents\Tests;
 
 use Capability\ForgeEvents\Queues\DatabaseQueue;
-use Modules\ForgeTesting\Attributes\AfterEach;
-use Modules\ForgeTesting\Attributes\BeforeEach;
-use Modules\ForgeTesting\Attributes\Group;
-use Modules\ForgeTesting\Attributes\Test;
-use Modules\ForgeTesting\TestCase;
+use Capability\ForgeTesting\Attributes\AfterEach;
+use Capability\ForgeTesting\Attributes\BeforeEach;
+use Capability\ForgeTesting\Attributes\Group;
+use Capability\ForgeTesting\Attributes\Test;
+use Capability\ForgeTesting\TestCase;
 
 #[Group('forge-events')]
 final class QueueDelayTest extends TestCase

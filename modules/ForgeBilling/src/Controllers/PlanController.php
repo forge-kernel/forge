@@ -10,15 +10,15 @@ use Modules\ForgeBilling\Services\BillingPlanService;
 use Modules\ForgeBilling\Services\BillingSubscriptionService;
 use Modules\ForgeBilling\Services\PaymentMethodService;
 use Forge\Core\Helpers\Flash;
-use Modules\ForgeRouter\Helpers\Redirect;
-use Modules\ForgeRouter\Http\Attributes\UseMiddleware;
-use Modules\ForgeRouter\Http\Request;
-use Modules\ForgeRouter\Http\Response;
-use Modules\ForgeRouter\Routing\Endpoint;
-use Modules\ForgeRouter\Attributes\Routable;
-use Modules\ForgeRouter\Attributes\Layout;
-use Modules\ForgeRouter\Traits\ResponseHelper;
-use Modules\ForgeView\Traits\ViewHelper;
+use Capability\ForgeRouter\Helpers\Redirect;
+use Capability\ForgeRouter\Http\Attributes\UseMiddleware;
+use Capability\ForgeRouter\Http\Request;
+use Capability\ForgeRouter\Http\Response;
+use Capability\ForgeRouter\Routing\Endpoint;
+use Capability\ForgeRouter\Attributes\Routable;
+use Capability\ForgeRouter\Attributes\Layout;
+use Capability\ForgeRouter\Traits\ResponseHelper;
+use Capability\ForgeView\Traits\ViewHelper;
 
 #[Routable(prefix: '/billing')]
 #[UseMiddleware('web')]

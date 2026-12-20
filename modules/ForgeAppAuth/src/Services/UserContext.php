@@ -4,8 +4,8 @@ declare(strict_types=1);
 namespace Modules\ForgeAppAuth\Services;
 
 use Modules\ForgeAppAuth\Repositories\UserRepository;
-use Modules\ForgeAuth\Contracts\AuthUserInterface;
-use Modules\ForgeAuth\Contracts\UserContextInterface;
+use Capability\ForgeAuth\Contracts\AuthUserInterface;
+use Capability\ForgeAuth\Contracts\UserContextInterface;
 use Forge\Core\Config\Config;
 use Forge\Core\Module\Attributes\Requires;
 use Forge\Core\Session\SessionInterface;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Capability\ForgeHtmx\Tests;
 
-use Modules\ForgeTesting\Attributes\Group;
-use Modules\ForgeTesting\Attributes\Test;
-use Modules\ForgeTesting\TestCase;
+use Capability\ForgeTesting\Attributes\Group;
+use Capability\ForgeTesting\Attributes\Test;
+use Capability\ForgeTesting\TestCase;
 use Capability\ForgeHtmx\Traits\HtmxResponseHelper;
-use Modules\ForgeRouter\Http\Response;
+use Capability\ForgeRouter\Http\Response;
 
 #[Group('htmx')]
 

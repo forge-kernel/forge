@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Capability\ForgeHtmx\Traits;
 
 use Forge\Core\DI\Container;
-use Modules\ForgeRouter\Http\Request;
-use Modules\ForgeRouter\Http\Response;
-use Modules\ForgeView\View;
+use Capability\ForgeRouter\Http\Request;
+use Capability\ForgeRouter\Http\Response;
+use Capability\ForgeView\View;
 
 trait HtmxViewHelper
 {

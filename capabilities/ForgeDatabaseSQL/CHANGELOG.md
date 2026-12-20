@@ -1,5 +1,9 @@
 # ForgeDatabaseSQL changelog
 
+## 0.10.2
+
+- Internal imports now point to `Capability\ForgeRouter`.
+
 ## 0.10.1
 
 ### Capability namespace

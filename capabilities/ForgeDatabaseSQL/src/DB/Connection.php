@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Capability\ForgeDatabaseSQL\DB;
 
-use Modules\ForgeRouter\Collectors\DatabaseCollector;
+use Capability\ForgeRouter\Collectors\DatabaseCollector;
 use Forge\Core\Contracts\Database\DatabaseConfigInterface;
 use Forge\Core\Contracts\Database\DatabaseConnectionInterface;
 use Forge\Core\DI\Container;

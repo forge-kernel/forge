@@ -4,8 +4,8 @@ declare(strict_types=1);
 namespace Modules\ForgeAppAuth\Services;
 
 use Modules\ForgeAppAuth\Repositories\UserRepository;
-use Modules\ForgeAuth\Contracts\AuthUserInterface;
-use Modules\ForgeNotification\Services\ForgeNotificationService;
+use Capability\ForgeAuth\Contracts\AuthUserInterface;
+use Capability\ForgeNotification\Services\ForgeNotificationService;
 use Forge\Core\Config\Config;
 use Forge\Core\Contracts\Database\QueryBuilderInterface;
 use Forge\Core\DI\Container;

@@ -1,6 +1,6 @@
 <?php
 
-use Modules\ForgeComponents\HtmlString;
+use Capability\ForgeComponents\HtmlString;
 use Modules\ForgeHub\Layouts\AdminLayout;
 
 /** @var string $title */

@@ -13,17 +13,17 @@ $hubItems = $registry ? $registry->getHubItems() : [];
 $currentPath = $_SERVER['REQUEST_URI'] ?? '/';
 
 
-$hasAuth = $container->has(\Modules\ForgeAuth\Contracts\UserContextInterface::class);
+$hasAuth = $container->has(\Capability\ForgeAuth\Contracts\UserContextInterface::class);
 $user = null;
 $userPermissions = [];
 if ($hasAuth) {
     try {
-        $authService = $container->get(\Modules\ForgeAuth\Contracts\UserContextInterface::class);
+        $authService = $container->get(\Capability\ForgeAuth\Contracts\UserContextInterface::class);
         $user = $authService->current();
 
-        if ($user !== null && $container->has(\Modules\ForgeAuth\Services\PermissionService::class)) {
+        if ($user !== null && $container->has(\Capability\ForgeAuth\Services\PermissionService::class)) {
             try {
-                $permissionService = $container->get(\Modules\ForgeAuth\Services\PermissionService::class);
+                $permissionService = $container->get(\Capability\ForgeAuth\Services\PermissionService::class);
                 $userPermissions = $permissionService->getUserPermissions($user);
             } catch (\Throwable) {
             }

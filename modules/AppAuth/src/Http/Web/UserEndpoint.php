@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Modules\AppAuth\Http\Web;
 
 use Modules\AppAuth\Models\User;
-use Modules\ForgeRouter\Http\Attributes\UseMiddleware;
-use Modules\ForgeRouter\Http\Request;
-use Modules\ForgeRouter\Http\Response;
-use Modules\ForgeRouter\Routing\Endpoint;
-use Modules\ForgeRouter\Attributes\Routable;
+use Capability\ForgeRouter\Http\Attributes\UseMiddleware;
+use Capability\ForgeRouter\Http\Request;
+use Capability\ForgeRouter\Http\Response;
+use Capability\ForgeRouter\Routing\Endpoint;
+use Capability\ForgeRouter\Attributes\Routable;
 use Modules\AppAuth\Exceptions\UserNotFoundException;
-use Modules\ForgeRouter\Traits\ResponseHelper;
-use Modules\ForgeRouter\Traits\PaginationHelper;
+use Capability\ForgeRouter\Traits\ResponseHelper;
+use Capability\ForgeRouter\Traits\PaginationHelper;
 
 #[Routable]
 #[UseMiddleware('web')]

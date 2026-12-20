@@ -6,50 +6,50 @@ return array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1797697621,
+    'mtime' => 1797700349,
     'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeDatabaseSQL',
   ),
-  'Modules\\ForgeComponents\\ForgeComponentsModule' => 
+  'Capability\\ForgeComponents\\ForgeComponentsModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1784223549,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeComponents',
+    'mtime' => 1797701900,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeComponents',
   ),
-  'Modules\\ForgePackageManager\\ForgePackageManagerModule' => 
+  'Capability\\ForgePackageManager\\ForgePackageManagerModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1796683045,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgePackageManager',
+    'mtime' => 1797700585,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgePackageManager',
   ),
   'Capability\\ForgeSqlOrm\\ForgeSqlOrmModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1797697621,
+    'mtime' => 1797700349,
     'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeSqlOrm',
   ),
-  'Modules\\ForgeErrorHandler\\ForgeErrorHandlerModule' => 
+  'Capability\\ForgeErrorHandler\\ForgeErrorHandlerModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1787947928,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeErrorHandler',
+    'mtime' => 1797699573,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeErrorHandler',
   ),
-  'Modules\\ForgeMultiTenant\\ForgeMultiTenantModule' => 
+  'Capability\\ForgeMultiTenant\\ForgeMultiTenantModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1797697621,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeMultiTenant',
+    'mtime' => 1797702042,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeMultiTenant',
   ),
-  'Modules\\ForgeDebugBar\\DebugBarModule' => 
+  'Capability\\ForgeDebugBar\\DebugBarModule' => 
   array (
     'hubItems' => 
     array (
@@ -64,39 +64,39 @@ return array (
         ),
       ),
     ),
-    'mtime' => 1787841783,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeDebugBar',
+    'mtime' => 1797700349,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeDebugBar',
   ),
-  'Modules\\ForgeTemplates\\ForgeTemplatesModule' => 
+  'Capability\\ForgeTemplates\\ForgeTemplatesModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1784384079,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeTemplates',
+    'mtime' => 1797701850,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeTemplates',
   ),
   'Modules\\ForgeSaas\\ForgeSaasModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1797697621,
+    'mtime' => 1797700349,
     'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeSaas',
   ),
-  'Modules\\ForgeView\\ForgeViewModule' => 
+  'Capability\\ForgeView\\ForgeViewModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1796682880,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeView',
+    'mtime' => 1797699573,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeView',
   ),
   'Modules\\ForgeBilling\\ForgeBillingModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1797697621,
+    'mtime' => 1797700349,
     'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeBilling',
   ),
   'Modules\\ForgeHub\\ForgeHubModule' => 
@@ -204,23 +204,23 @@ return array (
         ),
       ),
     ),
-    'mtime' => 1797697621,
+    'mtime' => 1797700349,
     'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeHub',
   ),
-  'Modules\\ForgeLanguage\\ForgeLanguageModule' => 
+  'Capability\\ForgeLanguage\\ForgeLanguageModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1787841807,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeLanguage',
+    'mtime' => 1797700349,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeLanguage',
   ),
   'Modules\\ForgeLanding\\ForgeLandingModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1784223549,
+    'mtime' => 1797699903,
     'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeLanding',
   ),
   'Modules\\ForgeAdminConsole\\ForgeAdminConsoleModule' => 
@@ -228,7 +228,7 @@ return array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1784223549,
+    'mtime' => 1797699903,
     'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeAdminConsole',
   ),
   'Modules\\ForgeAppAuth\\ForgeAppAuthModule' => 
@@ -236,80 +236,48 @@ return array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1797697621,
+    'mtime' => 1797700585,
     'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeAppAuth',
   ),
-  'Modules\\ForgeMarkDown\\ForgeMarkDownModule' => 
+  'Capability\\ForgeMarkDown\\ForgeMarkDownModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1784223549,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeMarkDown',
+    'mtime' => 1797701850,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeMarkDown',
   ),
   'Capability\\ForgeHtmx\\ForgeHtmxModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1787841856,
+    'mtime' => 1797700149,
     'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeHtmx',
-  ),
-  'Modules\\ForgeLogger\\ForgeLoggerModule' => 
-  array (
-    'hubItems' => 
-    array (
-    ),
-    'mtime' => 1796682937,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeLogger',
   ),
   'Modules\\ForgeSprinkle\\ForgeSprinkleModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1796682963,
+    'mtime' => 1797700349,
     'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeSprinkle',
+  ),
+  'Capability\\ForgeLogger\\ForgeLoggerModule' => 
+  array (
+    'hubItems' => 
+    array (
+    ),
+    'mtime' => 1797699573,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeLogger',
   ),
   'Modules\\AppAuth\\AppAuthModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1797697621,
+    'mtime' => 1797700585,
     'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/AppAuth',
-  ),
-  'Modules\\ForgeAuth\\ForgeAuthModule' => 
-  array (
-    'hubItems' => 
-    array (
-    ),
-    'mtime' => 1797697621,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeAuth',
-  ),
-  'Modules\\ForgeDeployment\\ForgeDeploymentModule' => 
-  array (
-    'hubItems' => 
-    array (
-    ),
-    'mtime' => 1784223549,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeDeployment',
-  ),
-  'Modules\\ForgeNotification\\ForgeNotificationModule' => 
-  array (
-    'hubItems' => 
-    array (
-    ),
-    'mtime' => 1797697621,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeNotification',
-  ),
-  'Modules\\ForgeTailwind\\ForgeTailwindModule' => 
-  array (
-    'hubItems' => 
-    array (
-    ),
-    'mtime' => 1784223550,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeTailwind',
   ),
   'Modules\\ForgeUi\\ForgeUiModule' => 
   array (
@@ -324,71 +292,103 @@ return array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1784223549,
+    'mtime' => 1797699903,
     'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeWelcome',
   ),
-  'Modules\\ForgeWire\\ForgeWireModule' => 
+  'Capability\\ForgeAuth\\ForgeAuthModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1796682794,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeWire',
+    'mtime' => 1797700585,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeAuth',
+  ),
+  'Capability\\ForgeDeployment\\ForgeDeploymentModule' => 
+  array (
+    'hubItems' => 
+    array (
+    ),
+    'mtime' => 1797702042,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeDeployment',
   ),
   'Capability\\ForgeEvents\\ForgeEventsModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1797697563,
+    'mtime' => 1797700349,
     'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeEvents',
   ),
-  'Modules\\ForgeTesting\\ForgeTestingModule' => 
+  'Capability\\ForgeNotification\\ForgeNotificationModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1796683061,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeTesting',
+    'mtime' => 1797700614,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeNotification',
   ),
-  'Modules\\ForgeRouter\\ForgeRouterModule' => 
+  'Capability\\ForgeTailwind\\ForgeTailwindModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1797697621,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeRouter',
+    'mtime' => 1797701850,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeTailwind',
   ),
-  'Modules\\ForgeSockets\\ForgeSocketsModule' => 
+  'Capability\\ForgeWire\\ForgeWireModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1787343973,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeSockets',
+    'mtime' => 1797701950,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeWire',
   ),
-  'Modules\\ForgeStaticGen\\ForgeStaticGenModule' => 
+  'Capability\\ForgeTesting\\ForgeTestingModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1784384068,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeStaticGen',
+    'mtime' => 1797699573,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeTesting',
   ),
-  'Modules\\ForgeStaticHtml\\ForgeStaticHtmlModule' => 
+  'Capability\\ForgeRouter\\ForgeRouterModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1784223550,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeStaticHtml',
+    'mtime' => 1797700349,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeRouter',
   ),
-  'Modules\\ForgeStorage\\ForgeStorageModule' => 
+  'Capability\\ForgeSockets\\ForgeSocketsModule' => 
   array (
     'hubItems' => 
     array (
     ),
-    'mtime' => 1784223549,
-    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/modules/ForgeStorage',
+    'mtime' => 1797699573,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeSockets',
+  ),
+  'Capability\\ForgeStaticGen\\ForgeStaticGenModule' => 
+  array (
+    'hubItems' => 
+    array (
+    ),
+    'mtime' => 1797702042,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeStaticGen',
+  ),
+  'Capability\\ForgeStaticHtml\\ForgeStaticHtmlModule' => 
+  array (
+    'hubItems' => 
+    array (
+    ),
+    'mtime' => 1797702042,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeStaticHtml',
+  ),
+  'Capability\\ForgeStorage\\ForgeStorageModule' => 
+  array (
+    'hubItems' => 
+    array (
+    ),
+    'mtime' => 1797700149,
+    'modulePath' => '/Users/acidlake/Development/UPPER/Forge/repos/forge-v3/capabilities/ForgeStorage',
   ),
 );

@@ -10,10 +10,10 @@ use Capability\ForgeDatabaseSQL\DB\Schema\FormatterInterface;
 use Capability\ForgeDatabaseSQL\DB\Schema\MySqlFormatter;
 use Capability\ForgeDatabaseSQL\DB\Schema\PostgreSqlFormatter;
 use Capability\ForgeDatabaseSQL\DB\Schema\SqliteFormatter;
-use Modules\ForgeTesting\Attributes\BeforeEach;
-use Modules\ForgeTesting\Attributes\Group;
-use Modules\ForgeTesting\Attributes\Test;
-use Modules\ForgeTesting\TestCase;
+use Capability\ForgeTesting\Attributes\BeforeEach;
+use Capability\ForgeTesting\Attributes\Group;
+use Capability\ForgeTesting\Attributes\Test;
+use Capability\ForgeTesting\TestCase;
 use Forge\Core\Contracts\Database\DatabaseConnectionInterface;
 use PDO;
 

@@ -1,5 +1,5 @@
 <?php
-use Modules\ForgeLanguage\Definitions\LanguageSwitcherDefinition;
+use Capability\ForgeLanguage\Definitions\LanguageSwitcherDefinition;
 
 /**
 @var LanguageSwitcherDefinition $definition

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Capability\ForgeHtmx\Traits;
 
-use Modules\ForgeRouter\Http\Response;
+use Capability\ForgeRouter\Http\Response;
 
 trait HtmxResponseHelper
 {

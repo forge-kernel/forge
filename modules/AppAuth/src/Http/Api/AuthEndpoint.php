@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Modules\AppAuth\Http\Api;
 
-use Modules\ForgeAuth\Exceptions\LoginException;
-use Modules\ForgeAuth\Services\ForgeAuthService;
-use Modules\ForgeAuth\Services\TokenManagerService;
-use Modules\ForgeRouter\Http\Attributes\ApiRoute;
-use Modules\ForgeRouter\Attributes\Routable;
-use Modules\ForgeRouter\Http\Attributes\UseMiddleware;
-use Modules\ForgeRouter\Http\Request;
-use Modules\ForgeRouter\Http\Response;
+use Capability\ForgeAuth\Exceptions\LoginException;
+use Capability\ForgeAuth\Services\ForgeAuthService;
+use Capability\ForgeAuth\Services\TokenManagerService;
+use Capability\ForgeRouter\Http\Attributes\ApiRoute;
+use Capability\ForgeRouter\Attributes\Routable;
+use Capability\ForgeRouter\Http\Attributes\UseMiddleware;
+use Capability\ForgeRouter\Http\Request;
+use Capability\ForgeRouter\Http\Response;
 use Forge\Exceptions\ValidationException;
-use Modules\ForgeRouter\Traits\ResponseHelper;
+use Capability\ForgeRouter\Traits\ResponseHelper;
 use Forge\Traits\SecurityHelper;
 
 #[Routable(prefix: '/auth')]

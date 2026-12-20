@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Capability\ForgeDatabaseSQL\Tests;
 
 use Capability\ForgeDatabaseSQL\DB\Enums\ActiveStatus;
-use Modules\ForgeTesting\Attributes\Group;
-use Modules\ForgeTesting\Attributes\Test;
-use Modules\ForgeTesting\TestCase;
+use Capability\ForgeTesting\Attributes\Group;
+use Capability\ForgeTesting\Attributes\Test;
+use Capability\ForgeTesting\TestCase;
 
 #[Group("forgedatabase-enums")]
 final class ActiveStatusTest extends TestCase

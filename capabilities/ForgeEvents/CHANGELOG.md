@@ -1,5 +1,9 @@
 # ForgeEvents changelog
 
+## 1.7.2
+
+- Internal imports now point to `Capability\ForgeRouter`.
+
 ## 1.7.1
 
 - Imports in migrations and services now point to `Capability\ForgeDatabaseSQL`

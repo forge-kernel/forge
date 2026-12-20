@@ -6,16 +6,16 @@ namespace App\Controllers;
 
 use App\Events\TestPageVisitedEvent;
 use Capability\ForgeEvents\Services\EventDispatcher;
-use Modules\ForgeMultiTenant\Attributes\TenantScope;
-use Modules\ForgeRouter\Http\CookieJar;
-use Modules\ForgeRouter\Http\Response;
-use Modules\ForgeRouter\Routing\Endpoint;
-use Modules\ForgeRouter\Attributes\Routable;
-use Modules\ForgeRouter\Http\Request;
+use Capability\ForgeMultiTenant\Attributes\TenantScope;
+use Capability\ForgeRouter\Http\CookieJar;
+use Capability\ForgeRouter\Http\Response;
+use Capability\ForgeRouter\Routing\Endpoint;
+use Capability\ForgeRouter\Attributes\Routable;
+use Capability\ForgeRouter\Http\Request;
 use Forge\Core\Session\SessionInterface;
-use Modules\ForgeView\Traits\ViewHelper;
-use Modules\ForgeRouter\Traits\ResponseHelper;
-use Modules\ForgeRouter\Attributes\Layout;
+use Capability\ForgeView\Traits\ViewHelper;
+use Capability\ForgeRouter\Traits\ResponseHelper;
+use Capability\ForgeRouter\Attributes\Layout;
 
 #[Routable]
 #[TenantScope("central")]

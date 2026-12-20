@@ -9,9 +9,9 @@ use Capability\ForgeDatabaseSQL\DB\Enums\ColumnType;
 use Capability\ForgeDatabaseSQL\DB\Schema\MySqlFormatter;
 use Capability\ForgeDatabaseSQL\DB\Schema\SqliteFormatter;
 use Capability\ForgeDatabaseSQL\DB\Schema\PostgreSqlFormatter;
-use Modules\ForgeTesting\Attributes\Group;
-use Modules\ForgeTesting\Attributes\Test;
-use Modules\ForgeTesting\TestCase;
+use Capability\ForgeTesting\Attributes\Group;
+use Capability\ForgeTesting\Attributes\Test;
+use Capability\ForgeTesting\TestCase;
 
 #[Group("forgedatabase-formatters")]
 final class FormatterTest extends TestCase

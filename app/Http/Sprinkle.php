@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Http;
 
 use Capability\ForgeHtmx\Traits\HtmxResponseHelper;
-use Modules\ForgeRouter\Http\Attributes\UseMiddleware;
-use Modules\ForgeRouter\Http\Response;
-use Modules\ForgeRouter\Routing\Endpoint;
-use Modules\ForgeRouter\Attributes\Layout;
-use Modules\ForgeView\Traits\ViewHelper;
+use Capability\ForgeRouter\Http\Attributes\UseMiddleware;
+use Capability\ForgeRouter\Http\Response;
+use Capability\ForgeRouter\Routing\Endpoint;
+use Capability\ForgeRouter\Attributes\Layout;
+use Capability\ForgeView\Traits\ViewHelper;
 
 #[UseMiddleware("web")]
 

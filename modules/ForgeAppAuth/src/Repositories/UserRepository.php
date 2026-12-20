@@ -5,8 +5,8 @@ namespace Modules\ForgeAppAuth\Repositories;
 
 use Modules\ForgeAppAuth\Dto\CreateUserData;
 use Modules\ForgeAppAuth\Models\User;
-use Modules\ForgeAuth\Contracts\AuthUserInterface;
-use Modules\ForgeAuth\Contracts\UserProviderInterface;
+use Capability\ForgeAuth\Contracts\AuthUserInterface;
+use Capability\ForgeAuth\Contracts\UserProviderInterface;
 use Capability\ForgeSqlOrm\ORM\Paginator;
 use Capability\ForgeSqlOrm\ORM\RecordRepository;
 use Forge\Core\Cache\Attributes\NoCache;

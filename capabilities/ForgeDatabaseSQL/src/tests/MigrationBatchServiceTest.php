@@ -8,9 +8,9 @@ require_once __DIR__ . '/Concerns/SqliteDatabase.php';
 
 use Capability\ForgeDatabaseSQL\Services\MigrationBatchService;
 use Capability\ForgeDatabaseSQL\Tests\Concerns\SqliteDatabase;
-use Modules\ForgeTesting\Attributes\Group;
-use Modules\ForgeTesting\Attributes\Test;
-use Modules\ForgeTesting\TestCase;
+use Capability\ForgeTesting\Attributes\Group;
+use Capability\ForgeTesting\Attributes\Test;
+use Capability\ForgeTesting\TestCase;
 
 #[Group("forgedatabase-batch")]
 final class MigrationBatchServiceTest extends TestCase

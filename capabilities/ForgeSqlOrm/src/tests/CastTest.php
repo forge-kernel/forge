@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace Capability\ForgeSqlOrm\Tests;
 
-use Modules\ForgeTesting\Attributes\Group;
-use Modules\ForgeTesting\Attributes\Test;
-use Modules\ForgeTesting\TestCase;
+use Capability\ForgeTesting\Attributes\Group;
+use Capability\ForgeTesting\Attributes\Test;
+use Capability\ForgeTesting\TestCase;
 use DateTimeImmutable;
 use function Capability\ForgeSqlOrm\ORM\Values\cast;
 use Capability\ForgeSqlOrm\ORM\Values\Cast;

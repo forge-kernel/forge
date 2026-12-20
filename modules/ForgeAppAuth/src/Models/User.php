@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Modules\ForgeAppAuth\Models;
 
 use Modules\ForgeAppAuth\Dto\UserMetadataDto;
-use Modules\ForgeAuth\Contracts\AuthUserInterface;
+use Capability\ForgeAuth\Contracts\AuthUserInterface;
 use Capability\ForgeSqlOrm\ORM\Attributes\Column;
 use Capability\ForgeSqlOrm\ORM\Attributes\ProtectedFields;
 use Capability\ForgeSqlOrm\ORM\Attributes\Table;

@@ -12,7 +12,7 @@ use Forge\Core\Module\Traits\IncludesFiles;
 
 #[Module(
     name: 'ForgeUi',
-    version: '1.1.8',
+    version: '1.1.9',
     description: 'A UI component module by forge.',
     order: 99,
     author: 'Forge Team',

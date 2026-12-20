@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Capability\ForgeSqlOrm\ORM;
 
-use Modules\ForgeRouter\Collectors\DatabaseCollector;
+use Capability\ForgeRouter\Collectors\DatabaseCollector;
 use Forge\Core\Contracts\Database\{DatabaseConnectionInterface, QueryBuilderInterface};
 use Forge\Core\DI\Container;
 use Forge\Core\Helpers\Debuger;

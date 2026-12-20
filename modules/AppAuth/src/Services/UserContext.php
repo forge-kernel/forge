@@ -7,8 +7,8 @@ namespace Modules\AppAuth\Services;
 use Forge\Core\DI\Attributes\Injectable;
 use Forge\Core\Module\Attributes\Requires;
 use Modules\AppAuth\Repositories\UserRepository;
-use Modules\ForgeAuth\Contracts\AuthUserInterface;
-use Modules\ForgeAuth\Contracts\UserContextInterface;
+use Capability\ForgeAuth\Contracts\AuthUserInterface;
+use Capability\ForgeAuth\Contracts\UserContextInterface;
 use Forge\Core\Config\Config;
 use Forge\Core\Session\SessionInterface;
 

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Modules\ForgeHub\Layouts;
 
-use Modules\ForgeComponents\Definitions\Admin\BreadcrumbItemDefinition;
-use Modules\ForgeComponents\Definitions\Admin\BreadcrumbsDefinition;
-use Modules\ForgeComponents\Definitions\Admin\DropdownItemDefinition;
-use Modules\ForgeComponents\Definitions\Admin\IconDefinition;
-use Modules\ForgeComponents\Definitions\Admin\NavGroupDefinition;
-use Modules\ForgeComponents\Definitions\Admin\NavItemDefinition;
-use Modules\ForgeComponents\Definitions\Admin\SidebarDefinition;
-use Modules\ForgeComponents\Definitions\Admin\UserDropdownDefinition;
+use Capability\ForgeComponents\Definitions\Admin\BreadcrumbItemDefinition;
+use Capability\ForgeComponents\Definitions\Admin\BreadcrumbsDefinition;
+use Capability\ForgeComponents\Definitions\Admin\DropdownItemDefinition;
+use Capability\ForgeComponents\Definitions\Admin\IconDefinition;
+use Capability\ForgeComponents\Definitions\Admin\NavGroupDefinition;
+use Capability\ForgeComponents\Definitions\Admin\NavItemDefinition;
+use Capability\ForgeComponents\Definitions\Admin\SidebarDefinition;
+use Capability\ForgeComponents\Definitions\Admin\UserDropdownDefinition;
 
 final class AdminLayout
 {

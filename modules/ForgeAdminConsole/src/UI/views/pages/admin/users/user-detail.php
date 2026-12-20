@@ -8,14 +8,14 @@ $user = $data['user'] ?? [];
 $id = $user['id'] ?? '';
 $currentUser = $data['currentUser'] ?? null;
 
-use Modules\ForgeComponents\Definitions\Admin\BreadcrumbsDefinition;
-use Modules\ForgeComponents\Definitions\Admin\BreadcrumbItemDefinition;
-use Modules\ForgeComponents\Definitions\Admin\SidebarDefinition;
-use Modules\ForgeComponents\Definitions\Admin\NavGroupDefinition;
-use Modules\ForgeComponents\Definitions\Admin\NavItemDefinition;
-use Modules\ForgeComponents\Definitions\Admin\IconDefinition;
-use Modules\ForgeComponents\Definitions\Admin\UserDropdownDefinition;
-use Modules\ForgeComponents\Definitions\Admin\DropdownItemDefinition;
+use Capability\ForgeComponents\Definitions\Admin\BreadcrumbsDefinition;
+use Capability\ForgeComponents\Definitions\Admin\BreadcrumbItemDefinition;
+use Capability\ForgeComponents\Definitions\Admin\SidebarDefinition;
+use Capability\ForgeComponents\Definitions\Admin\NavGroupDefinition;
+use Capability\ForgeComponents\Definitions\Admin\NavItemDefinition;
+use Capability\ForgeComponents\Definitions\Admin\IconDefinition;
+use Capability\ForgeComponents\Definitions\Admin\UserDropdownDefinition;
+use Capability\ForgeComponents\Definitions\Admin\DropdownItemDefinition;
 
 $layoutSections = array_merge($layoutSections ?? [], [
     'head_end' => ($layoutSections['head_end'] ?? '') .

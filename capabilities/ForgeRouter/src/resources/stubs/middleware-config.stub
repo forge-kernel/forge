@@ -1,0 +1,17 @@
+<?php
+
+return [
+    "global" => [
+        \Capability\ForgeRouter\Http\Middlewares\RateLimitMiddleware::class,
+        \Capability\ForgeRouter\Http\Middlewares\CircuitBreakerMiddleware::class,
+        \Capability\ForgeRouter\Http\Middlewares\CorsMiddleware::class,
+        \Capability\ForgeRouter\Http\Middlewares\CompressionMiddleware::class,
+    ],
+    "web" => [
+        \Capability\ForgeRouter\Http\Middlewares\SessionMiddleware::class,
+        \Capability\ForgeRouter\Http\Middlewares\CsrfMiddleware::class,
+    ],
+    "api" => [
+        \Capability\ForgeRouter\Http\Middlewares\ApiMiddleware::class,
+    ],
+];

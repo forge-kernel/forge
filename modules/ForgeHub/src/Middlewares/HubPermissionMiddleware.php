@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\ForgeHub\Middlewares;
 
-use Modules\ForgeAuth\Contracts\UserContextInterface;
-use Modules\ForgeAuth\Services\PermissionService;
+use Capability\ForgeAuth\Contracts\UserContextInterface;
+use Capability\ForgeAuth\Services\PermissionService;
 use Forge\Core\Helpers\Flash;
-use Modules\ForgeRouter\Helpers\Redirect;
-use Modules\ForgeRouter\Http\Middleware;
-use Modules\ForgeRouter\Http\Request;
-use Modules\ForgeRouter\Http\Response;
+use Capability\ForgeRouter\Helpers\Redirect;
+use Capability\ForgeRouter\Http\Middleware;
+use Capability\ForgeRouter\Http\Request;
+use Capability\ForgeRouter\Http\Response;
 
 final class HubPermissionMiddleware extends Middleware
 {

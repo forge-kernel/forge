@@ -7,7 +7,7 @@ namespace Modules\ForgeSaas\Contracts;
 use Modules\ForgeSaas\Dto\SaasPlan;
 use Modules\ForgeSaas\Dto\SaasSubscription;
 use Modules\ForgeSaas\Enums\SubscriptionStatus;
-use Modules\ForgeMultiTenant\DTO\Tenant;
+use Capability\ForgeMultiTenant\DTO\Tenant;
 
 interface SubscriptionManagerInterface
 {

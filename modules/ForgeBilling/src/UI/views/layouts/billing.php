@@ -1,6 +1,6 @@
 <?php
 
-use Modules\ForgeRouter\Http\Request;
+use Capability\ForgeRouter\Http\Request;
 use Forge\Core\DI\Container;
 
 /**

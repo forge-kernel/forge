@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Modules\ForgeSprinkle\Tests;
 
 use Modules\ForgeSprinkle\ForgeSprinkleModule;
-use Modules\ForgeTesting\Attributes\Group;
-use Modules\ForgeTesting\Attributes\Test;
-use Modules\ForgeTesting\TestCase;
-use Modules\ForgeRouter\Http\Request;
-use Modules\ForgeRouter\Http\Response;
+use Capability\ForgeTesting\Attributes\Group;
+use Capability\ForgeTesting\Attributes\Test;
+use Capability\ForgeTesting\TestCase;
+use Capability\ForgeRouter\Http\Request;
+use Capability\ForgeRouter\Http\Response;
 
 #[Group('forge-sprinkle')]
 final class ForgeSprinkleModuleTest extends TestCase

@@ -6,8 +6,8 @@ namespace Modules\ForgeAppAuth;
 use Forge\Core\Module\Attributes\Provides;
 use Modules\ForgeAppAuth\Repositories\UserRepository;
 use Modules\ForgeAppAuth\Services\UserContext;
-use Modules\ForgeAuth\Contracts\UserContextInterface;
-use Modules\ForgeAuth\Contracts\UserProviderInterface;
+use Capability\ForgeAuth\Contracts\UserContextInterface;
+use Capability\ForgeAuth\Contracts\UserProviderInterface;
 use Forge\Core\Module\Attributes\Requires;
 use Forge\Core\DI\Container;
 use Forge\Core\Module\Attributes\Compatibility;
@@ -34,7 +34,7 @@ use Forge\Core\Module\Attributes\Structure;
 ])]
 #[Module(
     name: 'ForgeAppAuth',
-    version: '0.1.7',
+    version: '0.1.8',
     description: 'Distributable authentication implementation with login, register, forgot-password, and reset-password',
     order: 60,
     author: 'Forge Team',
@@ -48,8 +48,8 @@ use Forge\Core\Module\Attributes\Structure;
 #[Requires(module: "forge-database-sql", version: ">=0.9.12")]
 #[Requires(module: "forge-sql-orm", version: ">=0.6.5")]
 #[Requires(module: "forge-auth")]
-#[Provides(interface: UserProviderInterface::class, version: "0.1.7")]
-#[Provides(interface: UserContextInterface::class, version: "0.1.7")]
+#[Provides(interface: UserProviderInterface::class, version: "0.1.8")]
+#[Provides(interface: UserContextInterface::class, version: "0.1.8")]
 #[Compatibility(framework: '>=4.15.13', php: '>=8.3')]
 #[Repository(type: 'git', url: 'https://github.com/forge-kernel/kernel-module-registry')]
 #[ConfigDefaults(defaults: [

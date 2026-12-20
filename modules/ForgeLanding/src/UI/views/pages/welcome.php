@@ -4,9 +4,9 @@
  * @var array<string, mixed> $layoutSections
  * @var array<string, mixed> $data
  */
-use Modules\ForgeComponents\Definitions\FooterDefinition;
-use Modules\ForgeComponents\Definitions\NavbarDefinition;
-use Modules\ForgeComponents\Definitions\NavbarLinkDefinition;
+use Capability\ForgeComponents\Definitions\FooterDefinition;
+use Capability\ForgeComponents\Definitions\NavbarDefinition;
+use Capability\ForgeComponents\Definitions\NavbarLinkDefinition;
 
 $currentUser = $data['currentUser'] ?? null;
 

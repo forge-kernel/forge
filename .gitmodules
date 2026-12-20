@@ -20,5 +20,5 @@
 	path = blueprint-registry
 	url = git@github.com:forge-kernel/blueprint-registry.git
 [submodule "modules/ForgeWire"]
-	path = modules/ForgeWire
+	path = capabilities/ForgeWire
 	url = git@github.com:forge-kernel/forge-wire.git

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Modules\AppAuth\Models;
 
 use Modules\AppAuth\Dto\UserMetadataDto;
-use Modules\ForgeAuth\Contracts\AuthUserInterface;
-use Modules\ForgeAuth\Traits\HasRoles;
+use Capability\ForgeAuth\Contracts\AuthUserInterface;
+use Capability\ForgeAuth\Traits\HasRoles;
 use Capability\ForgeSqlOrm\ORM\CanLoadRelations;
 use Capability\ForgeSqlOrm\ORM\Values\Cast;
 use Capability\ForgeSqlOrm\ORM\Values\Relate;

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use Modules\ForgeWire\Attributes\Action;
-use Modules\ForgeWire\Attributes\Reactive;
-use Modules\ForgeWire\Attributes\State;
-use Modules\ForgeWire\Attributes\Validate;
-use Modules\ForgeRouter\Http\Attributes\UseMiddleware;
-use Modules\ForgeRouter\Traits\ResponseHelper;
-use Modules\ForgeView\Traits\ViewHelper;
-use Modules\ForgeRouter\Routing\Endpoint;
-use Modules\ForgeRouter\Attributes\Routable;
-use Modules\ForgeRouter\Http\Response;
+use Capability\ForgeWire\Attributes\Action;
+use Capability\ForgeWire\Attributes\Reactive;
+use Capability\ForgeWire\Attributes\State;
+use Capability\ForgeWire\Attributes\Validate;
+use Capability\ForgeRouter\Http\Attributes\UseMiddleware;
+use Capability\ForgeRouter\Traits\ResponseHelper;
+use Capability\ForgeView\Traits\ViewHelper;
+use Capability\ForgeRouter\Routing\Endpoint;
+use Capability\ForgeRouter\Attributes\Routable;
+use Capability\ForgeRouter\Http\Response;
 
 #[Routable]
 #[UseMiddleware("web")]

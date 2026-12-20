@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Http;
 
 use Capability\ForgeHtmx\Traits\HtmxResponseHelper;
-use Modules\ForgeLanguage\Definitions\LanguageSwitcherDefinition;
-use Modules\ForgeRouter\Attributes\Layout;
-use Modules\ForgeRouter\Http\Attributes\UseMiddleware;
-use Modules\ForgeRouter\Http\Response;
-use Modules\ForgeRouter\Routing\Endpoint;
-use Modules\ForgeView\Traits\ViewHelper;
+use Capability\ForgeLanguage\Definitions\LanguageSwitcherDefinition;
+use Capability\ForgeRouter\Attributes\Layout;
+use Capability\ForgeRouter\Http\Attributes\UseMiddleware;
+use Capability\ForgeRouter\Http\Response;
+use Capability\ForgeRouter\Routing\Endpoint;
+use Capability\ForgeView\Traits\ViewHelper;
 
 #[UseMiddleware('web')]
 final class Home

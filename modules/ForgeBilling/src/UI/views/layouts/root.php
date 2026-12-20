@@ -6,7 +6,7 @@
  * @var array<string, mixed> $layoutSlots
  */
 
-use Modules\ForgeView\Helpers\ModuleResources;
+use Capability\ForgeView\Helpers\ModuleResources;
 ?>
 <!DOCTYPE html>
 <html lang="en">

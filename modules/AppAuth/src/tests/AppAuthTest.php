@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Modules\AppAuth\Tests;
 
 use Modules\AppAuth\Models\User;
-use Modules\ForgeTesting\Attributes\DataProvider;
-use Modules\ForgeTesting\Attributes\Group;
-use Modules\ForgeTesting\Attributes\Incomplete;
-use Modules\ForgeTesting\Attributes\Skip;
-use Modules\ForgeTesting\Attributes\Test;
-use Modules\ForgeTesting\TestCase;
+use Capability\ForgeTesting\Attributes\DataProvider;
+use Capability\ForgeTesting\Attributes\Group;
+use Capability\ForgeTesting\Attributes\Incomplete;
+use Capability\ForgeTesting\Attributes\Skip;
+use Capability\ForgeTesting\Attributes\Test;
+use Capability\ForgeTesting\TestCase;
 use Forge\Core\Contracts\Database\QueryBuilderInterface;
 use Forge\Core\DI\Container;
 

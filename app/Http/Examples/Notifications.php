@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Http\Examples;
 
 use App\Dto\InvitationDTO;
-use Modules\ForgeMultiTenant\Attributes\TenantScope;
-use Modules\ForgeNotification\Enums\NotificationChannel;
-use Modules\ForgeNotification\Payload\EmailPayload;
-use Modules\ForgeNotification\Traits\SendsNotifications;
-use Modules\ForgeRouter\Http\Attributes\UseMiddleware;
-use Modules\ForgeRouter\Http\Response;
-use Modules\ForgeRouter\Routing\Endpoint;
-use Modules\ForgeRouter\Attributes\Routable;
-use Modules\ForgeRouter\Traits\ResponseHelper;
-use Modules\ForgeTemplates\Traits\TemplateHelper;
+use Capability\ForgeMultiTenant\Attributes\TenantScope;
+use Capability\ForgeNotification\Enums\NotificationChannel;
+use Capability\ForgeNotification\Payload\EmailPayload;
+use Capability\ForgeNotification\Traits\SendsNotifications;
+use Capability\ForgeRouter\Http\Attributes\UseMiddleware;
+use Capability\ForgeRouter\Http\Response;
+use Capability\ForgeRouter\Routing\Endpoint;
+use Capability\ForgeRouter\Attributes\Routable;
+use Capability\ForgeRouter\Traits\ResponseHelper;
+use Capability\ForgeTemplates\Traits\TemplateHelper;
 
 #[Routable(prefix: '/examples')]
 #[TenantScope("central")]

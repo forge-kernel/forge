@@ -8,13 +8,13 @@ use Modules\ForgeSaas\Attributes\RequiresFeature;
 use Modules\ForgeSaas\Attributes\RequiresPlan;
 use Modules\ForgeSaas\Attributes\WithinLimit;
 use Modules\ForgeSaas\Contracts\SubscriptionManagerInterface;
-use Modules\ForgeMultiTenant\DTO\Tenant;
+use Capability\ForgeMultiTenant\DTO\Tenant;
 use Forge\Core\Contracts\Database\QueryBuilderInterface;
 use Forge\Core\DI\Container;
-use Modules\ForgeRouter\Http\Middleware;
-use Modules\ForgeRouter\Http\Request;
-use Modules\ForgeRouter\Http\Response;
-use Modules\ForgeRouter\Traits\ResponseHelper;
+use Capability\ForgeRouter\Http\Middleware;
+use Capability\ForgeRouter\Http\Request;
+use Capability\ForgeRouter\Http\Response;
+use Capability\ForgeRouter\Traits\ResponseHelper;
 use ReflectionClass;
 use ReflectionMethod;
 

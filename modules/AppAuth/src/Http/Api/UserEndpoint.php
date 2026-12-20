@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Modules\AppAuth\Http\Api;
 
-use Modules\ForgeAuth\Enums\Permission;
+use Capability\ForgeAuth\Enums\Permission;
 use Modules\AppAuth\Models\User;
-use Modules\ForgeRouter\Http\Attributes\ApiRoute;
-use Modules\ForgeRouter\Http\Attributes\UseMiddleware;
-use Modules\ForgeRouter\Http\Request;
-use Modules\ForgeRouter\Http\Response;
-use Modules\ForgeRouter\Attributes\Routable;
+use Capability\ForgeRouter\Http\Attributes\ApiRoute;
+use Capability\ForgeRouter\Http\Attributes\UseMiddleware;
+use Capability\ForgeRouter\Http\Request;
+use Capability\ForgeRouter\Http\Response;
+use Capability\ForgeRouter\Attributes\Routable;
 use Modules\AppAuth\Exceptions\UserNotFoundException;
-use Modules\ForgeRouter\Traits\AuthorizeRequests;
-use Modules\ForgeRouter\Traits\ResponseHelper;
-use Modules\ForgeRouter\Traits\PaginationHelper;
+use Capability\ForgeRouter\Traits\AuthorizeRequests;
+use Capability\ForgeRouter\Traits\ResponseHelper;
+use Capability\ForgeRouter\Traits\PaginationHelper;
 
 #[Routable]
 #[UseMiddleware("api")]

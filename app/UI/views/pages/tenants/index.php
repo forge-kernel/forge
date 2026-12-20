@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\Post;
-use Modules\ForgeView\View;
+use Capability\ForgeView\View;
 
 /**
  * @var string $title

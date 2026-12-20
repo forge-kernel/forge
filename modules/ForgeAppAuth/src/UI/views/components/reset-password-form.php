@@ -1,10 +1,10 @@
 <?php
 
-use Modules\ForgeComponents\Definitions\ButtonDefinition;
-use Modules\ForgeComponents\Definitions\InputDefinition;
-use Modules\ForgeComponents\Enums\ButtonSize;
-use Modules\ForgeComponents\Enums\ButtonVariant;
-use Modules\ForgeComponents\Enums\InputType;
+use Capability\ForgeComponents\Definitions\ButtonDefinition;
+use Capability\ForgeComponents\Definitions\InputDefinition;
+use Capability\ForgeComponents\Enums\ButtonSize;
+use Capability\ForgeComponents\Enums\ButtonVariant;
+use Capability\ForgeComponents\Enums\InputType;
 
 /** @var array $props */
 ?>

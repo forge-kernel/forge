@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Modules\ForgeAdminConsole\Common;
 
-use Modules\ForgeAuth\Contracts\UserProviderInterface;
+use Capability\ForgeAuth\Contracts\UserProviderInterface;
 use Forge\Core\DI\Attributes\Injectable;
 
 #[Injectable]

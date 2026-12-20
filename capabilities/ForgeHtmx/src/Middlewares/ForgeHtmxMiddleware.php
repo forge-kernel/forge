@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Capability\ForgeHtmx\Middlewares;
 
 use Forge\Traits\InjectsAssets;
-use Modules\ForgeRouter\Http\Middleware;
-use Modules\ForgeRouter\Http\Request;
-use Modules\ForgeRouter\Http\Response;
+use Capability\ForgeRouter\Http\Middleware;
+use Capability\ForgeRouter\Http\Request;
+use Capability\ForgeRouter\Http\Response;
 
 final class ForgeHtmxMiddleware extends Middleware
 {
