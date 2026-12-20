@@ -16,8 +16,8 @@ use Forge\Core\Module\Attributes\Requires;
 use Forge\Core\Module\Attributes\Structure;
 use Forge\Core\Module\Traits\IncludesFiles;
 use Forge\Core\DI\Container;
-use Modules\ForgeAuth\Contracts\UserContextInterface;
-use Modules\ForgeAuth\Contracts\UserProviderInterface;
+use Capability\ForgeAuth\Contracts\UserContextInterface;
+use Capability\ForgeAuth\Contracts\UserProviderInterface;
 use Modules\AppAuth\Repositories\UserRepository;
 use Modules\AppAuth\Services\UserContext;
 
@@ -36,7 +36,7 @@ use Modules\AppAuth\Services\UserContext;
     'languages' => 'src/Languages',
 ])]
 
-#[Module(name: 'AppAuth', version: '0.1.7', description: 'Application auth', order: 99, author: 'Your Name', license: 'MIT', tags: [])]
+#[Module(name: 'AppAuth', version: '0.1.8', description: 'Application auth', order: 99, author: 'Your Name', license: 'MIT', tags: [])]
 #[Compatibility(framework: '>=4.15.13', php: '>=8.3')]
 #[Requires(module: "forge-database-sql")]
 #[Requires(module: "forge-sql-orm")]
@@ -44,8 +44,8 @@ use Modules\AppAuth\Services\UserContext;
 #[Requires(module: "forge-view")]
 #[Requires(module: "forge-components")]
 #[Requires(module: "forge-testing")]
-#[Provides(interface: UserProviderInterface::class, version: "0.1.7")]
-#[Provides(interface: UserContextInterface::class, version: "0.1.7")]
+#[Provides(interface: UserProviderInterface::class, version: "0.1.8")]
+#[Provides(interface: UserContextInterface::class, version: "0.1.8")]
 #[Repository(type: 'git', url: 'https://github.com/forge-kernel/kernel-module-registry')]
 #[ConfigDefaults(defaults: [
     "app_auth" => []
